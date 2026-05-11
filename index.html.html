@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>매출분석 | 2026.04~05</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+:root{--bg:#0b0e17;--sur:#131825;--sur2:#1b2035;--bdr:#232840;--tx:#dde3f5;--txd:#6b7799;
+  --bl:#5b8ef8;--gr:#2ecc9a;--gr2:#053d2a;--rd:#f16c6c;--rd2:#6e1a1a;--yl:#f5b942;--pu:#9b7ef8;--or:#f97c3c;
+  --sp:#5b8ef8;--fp:#9b7ef8;--tr:#2ecc9a;--et:#f97c3c;}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--tx);font-size:13px}
+.topbar{position:sticky;top:0;z-index:200;background:rgba(11,14,23,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 16px;height:50px;gap:14px}
+.logo{font-size:14px;font-weight:800;white-space:nowrap}.logo em{color:var(--bl);font-style:normal}
+.tabs{display:flex;gap:2px;flex:1;overflow-x:auto}.tabs::-webkit-scrollbar{display:none}
+.tab{padding:5px 11px;border-radius:6px;border:none;background:transparent;color:var(--txd);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
+.tab:hover{background:var(--sur2);color:var(--tx)}.tab.on{background:var(--bl);color:#fff}
+.fbar{background:var(--sur);border-bottom:1px solid var(--bdr);padding:7px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.flbl{color:var(--txd);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.fgrp{display:flex;gap:3px}
+.fb{padding:3px 9px;border-radius:20px;border:1px solid var(--bdr);background:transparent;color:var(--txd);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.fb:hover{border-color:var(--bl);color:var(--bl)}
+.fb.on{background:var(--bl);border-color:var(--bl);color:#fff}
+.fb.sp.on{background:var(--sp);border-color:var(--sp)}.fb.fp.on{background:var(--fp);border-color:var(--fp)}
+.fb.tr.on{background:var(--tr);border-color:var(--tr)}.fb.et.on{background:var(--et);border-color:var(--et)}
+.main{padding:14px 16px}
+.sec{display:none}.sec.on{display:block}
+.hero{background:linear-gradient(135deg,#131825,#192038);border:1px solid var(--bdr);border-radius:12px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(91,142,248,.08),transparent 70%);pointer-events:none}
+.hero-t{font-size:17px;font-weight:800;margin-bottom:2px}.hero-s{font-size:10px;color:var(--txd);margin-bottom:14px}
+.krow{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.kv-lbl{font-size:10px;color:var(--txd);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-bottom:2px}
+.kv-val{font-size:19px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1}
+.kv-chg{font-size:11px;font-weight:700;margin-top:3px}
+.up{color:var(--gr)}.dn{color:var(--rd)}.flat{color:var(--txd)}
+.irow{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:9px;margin-bottom:14px}
+.ins{border-radius:9px;padding:12px;border-left:3px solid}
+.ins.al{background:rgba(241,108,108,.06);border-color:var(--rd)}.ins.al .ins-t{color:var(--rd)}
+.ins.gd{background:rgba(46,204,154,.06);border-color:var(--gr)}.ins.gd .ins-t{color:var(--gr)}
+.ins.if{background:rgba(91,142,248,.06);border-color:var(--bl)}.ins.if .ins-t{color:var(--bl)}
+.ins.wn{background:rgba(245,185,66,.06);border-color:var(--yl)}.ins.wn .ins-t{color:var(--yl)}
+.ins-ico{font-size:14px;margin-bottom:4px}.ins-t{font-size:12px;font-weight:700;margin-bottom:4px}
+.ins-b{font-size:11.5px;color:var(--txd);line-height:1.7}.ins-b strong{color:var(--tx)}
+.sh{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;margin-top:4px}
+.sh-t{font-size:14px;font-weight:700}.sh-s{font-size:10px;color:var(--txd);font-weight:600}
+.note{font-size:11px;color:var(--txd);margin-bottom:10px;padding:8px 12px;background:rgba(245,185,66,.07);border-radius:6px;border-left:2px solid var(--yl)}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-bottom:14px}
+.cg.c1{grid-template-columns:1fr}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;overflow:hidden}
+.chd{padding:10px 12px 7px;border-bottom:1px solid var(--bdr)}.chd-t{font-size:12px;font-weight:700}.chd-n{font-size:10px;color:var(--txd);margin-top:1px}
+.cb{padding:12px}
+.cw canvas{max-height:250px}.cw-l canvas{max-height:340px}.cw-xl canvas{max-height:400px}
+.tw{overflow-x:auto;max-height:440px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{padding:6px 8px;text-align:right;font-size:10px;font-weight:700;color:var(--txd);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--bdr);white-space:nowrap;background:var(--sur);position:sticky;top:0;z-index:5}
+th:first-child,th:nth-child(2){text-align:left}
+td{padding:5px 8px;border-bottom:1px solid rgba(35,40,64,.35);white-space:nowrap;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px}
+td:first-child,td:nth-child(2){text-align:left;font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:500}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(255,255,255,.02)}
+.bdg{display:inline-block;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;font-family:'Noto Sans KR',sans-serif}
+.bdg.sp{background:rgba(91,142,248,.15);color:var(--sp)}.bdg.fp{background:rgba(155,126,248,.15);color:var(--fp)}
+.bdg.tr{background:rgba(46,204,154,.15);color:var(--tr)}.bdg.et{background:rgba(249,124,60,.15);color:var(--et)}
+.bup{background:var(--gr2);color:var(--gr);padding:1px 5px;border-radius:3px;font-weight:700;font-size:10.5px;font-family:'JetBrains Mono',monospace}
+.bdn{background:var(--rd2);color:var(--red);padding:1px 5px;border-radius:3px;font-weight:700;font-size:10.5px;font-family:'JetBrains Mono',monospace}
+.bfl{background:var(--sur2);color:var(--txd);padding:1px 5px;border-radius:3px;font-weight:700;font-size:10.5px;font-family:'JetBrains Mono',monospace}
+.tag-etc{font-size:9px;color:var(--txd);margin-left:4px;padding:1px 3px;background:var(--sur2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">📊 매출분석 <em>2026.04~05</em></div>
+  <div class="tabs">
+    <button class="tab on"  onclick="goTab('summary')">📋 종합요약</button>
+    <button class="tab"     onclick="goTab('visitors')">👥 방문자·재방문</button>
+    <button class="tab"     onclick="goTab('unitprice')">💰 객단가</button>
+    <button class="tab"     onclick="goTab('fnb')">🍽️ F&B</button>
+    <button class="tab"     onclick="goTab('stay')">⏱️ 체류시간</button>
+    <button class="tab"     onclick="goTab('kids')">🎪 어린이날 연휴</button>
+    <button class="tab"     onclick="goTab('insight')">💡 원인·개선</button>
+  </div>
+</div>
+<div class="fbar">
+  <span class="flbl">파크</span>
+  <div class="fgrp" id="fp-park">
+    <button class="fb on"  onclick="setF('park','all',this)">전체</button>
+    <button class="fb sp"  onclick="setF('park','슈퍼파크',this)">🏟 슈퍼파크</button>
+    <button class="fb fp"  onclick="setF('park','더퍼스트',this)">⭐ 더퍼스트</button>
+    <button class="fb tr"  onclick="setF('park','트램폴린',this)">🤸 트램폴린</button>
+    <button class="fb et"  onclick="setF('park','기타',this)">🎨 기타브랜드</button>
+  </div>
+  <span class="flbl" style="margin-left:10px">기간</span>
+  <div class="fgrp" id="fp-period">
+    <button class="fb on"  onclick="setF('period','apr',this)">4월</button>
+    <button class="fb"     onclick="setF('period','may17',this)">5월 1~7일</button>
+    <button class="fb"     onclick="setF('period','may15',this)">5월 연휴(1~5일)</button>
+  </div>
+</div>
+<div class="main">
+  <div id="tab-summary"   class="sec on"></div>
+  <div id="tab-visitors"  class="sec"></div>
+  <div id="tab-unitprice" class="sec"></div>
+  <div id="tab-fnb"       class="sec"></div>
+  <div id="tab-stay"      class="sec"></div>
+  <div id="tab-kids"      class="sec"></div>
+  <div id="tab-insight"   class="sec"></div>
+</div>
+<script>
+const DATA={"bp": {"apr": {"p25": {"슈퍼파크": {"vis_raw": 31536, "users": 19196, "vis_tot": 29737, "rev": 553082682.0, "up_user": 28812.0, "up_tot": 18599.0, "fnb": 72180501.0, "guards": 10541, "fnb_pg": 6848.0, "fnb_pct": 12.0}, "더퍼스트": {"vis_raw": 32917, "users": 17392, "vis_tot": 32157, "rev": 560994661.0, "up_user": 32256.0, "up_tot": 17445.0, "fnb": 88945637.0, "guards": 14765, "fnb_pg": 6024.0, "fnb_pct": 15.2}, "트램폴린": {"vis_raw": 26876, "users": 17308, "vis_tot": 25974, "rev": 480232886.0, "up_user": 27746.0, "up_tot": 18489.0, "fnb": 101175037.0, "guards": 8666, "fnb_pg": 11675.0, "fnb_pct": 18.3}, "기타": {"vis_raw": 1708, "users": 807, "vis_tot": 1665, "rev": 18828060.0, "up_user": 23331.0, "up_tot": 11308.0, "fnb": 1466859.0, "guards": 858, "fnb_pg": 1710.0, "fnb_pct": 7.6}, "전체": {"vis_raw": 93037, "users": 54703, "vis_tot": 89533, "rev": 1613138289.0, "up_user": 29489.0, "up_tot": 18017.0, "fnb": 263768034.0, "guards": 34830, "fnb_pg": 7573.0, "fnb_pct": 15.0}, "원주단독": {"up_user": 29928.0, "up_tot": 16864.0, "vis_raw": 4825}}, "p26": {"슈퍼파크": {"vis_raw": 30100, "users": 16960, "vis_tot": 26702, "rev": 511229412.0, "up_user": 30143.0, "up_tot": 19146.0, "fnb": 70783242.0, "guards": 9742, "fnb_pg": 7266.0, "fnb_pct": 12.4}, "더퍼스트": {"vis_raw": 29001, "users": 15041, "vis_tot": 27642, "rev": 474556337.0, "up_user": 31551.0, "up_tot": 17168.0, "fnb": 89851183.0, "guards": 12601, "fnb_pg": 7130.0, "fnb_pct": 17.5}, "트램폴린": {"vis_raw": 23891, "users": 15575, "vis_tot": 22813, "rev": 448583103.0, "up_user": 28801.0, "up_tot": 19663.0, "fnb": 96427234.0, "guards": 7238, "fnb_pg": 13322.0, "fnb_pct": 18.5}, "기타": {"vis_raw": 7062, "users": 6432, "vis_tot": 7062, "rev": 78579014.0, "up_user": 12217.0, "up_tot": 11127.0, "fnb": 1138637.0, "guards": 630, "fnb_pg": 1807.0, "fnb_pct": 1.4}, "전체": {"vis_raw": 90054, "users": 54008, "vis_tot": 84219, "rev": 1512947866.0, "up_user": 28013.0, "up_tot": 17964.0, "fnb": 258200296.0, "guards": 30211, "fnb_pg": 8547.0, "fnb_pct": 15.3}, "원주단독": {"up_user": 27425.0, "up_tot": 15632.0, "vis_raw": 6823}}, "c25": [{"c": "거제", "pk": "트램폴린", "vis_raw": 4182, "users": 2574, "vis_tot": 3961, "up_user": 24976.0, "up_tot": 16230.0, "fnb": 6111999.0, "guards": 1387, "fnb_pg": 4407.0, "fnb_pct": 9.1, "up_user_평일": 23148.0, "up_tot_평일": 15857.0, "vis_평일": 1203, "up_user_휴일": 25671.0, "up_tot_휴일": 16363.0, "vis_휴일": 2979}, {"c": "광주", "pk": "트램폴린", "vis_raw": 2238, "users": 1408, "vis_tot": 2176, "up_user": 26954.0, "up_tot": 17441.0, "fnb": 11101877.0, "guards": 768, "fnb_pg": 14456.0, "fnb_pct": 28.4, "up_user_평일": 19408.0, "up_tot_평일": 13790.0, "vis_평일": 313, "up_user_휴일": 28124.0, "up_tot_휴일": 17949.0, "vis_휴일": 1925}, {"c": "구미", "pk": "트램폴린", "vis_raw": 3180, "users": 1769, "vis_tot": 3084, "up_user": 26987.0, "up_tot": 15480.0, "fnb": 11252727.0, "guards": 1315, "fnb_pg": 8557.0, "fnb_pct": 22.9, "up_user_평일": 25049.0, "up_tot_평일": 13553.0, "vis_평일": 717, "up_user_휴일": 27441.0, "up_tot_휴일": 15966.0, "vis_휴일": 2463}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 6964, "users": 4208, "vis_tot": 6964, "up_user": 24883.0, "up_tot": 15036.0, "fnb": 13212913.0, "guards": 2756, "fnb_pg": 4794.0, "fnb_pct": 12.6, "up_user_평일": 21688.0, "up_tot_평일": 11980.0, "vis_평일": 1785, "up_user_휴일": 25861.0, "up_tot_휴일": 16089.0, "vis_휴일": 5179}, {"c": "반포", "pk": "트램폴린", "vis_raw": 1922, "users": 1142, "vis_tot": 1922, "up_user": 32656.0, "up_tot": 19403.0, "fnb": 10194696.0, "guards": 780, "fnb_pg": 13070.0, "fnb_pct": 19.2, "up_user_평일": 28989.0, "up_tot_평일": 18498.0, "vis_평일": 420, "up_user_휴일": 33780.0, "up_tot_휴일": 19656.0, "vis_휴일": 1502}, {"c": "부산", "pk": "트램폴린", "vis_raw": 3394, "users": 2234, "vis_tot": 3265, "up_user": 28568.0, "up_tot": 19547.0, "fnb": 13489634.0, "guards": 1031, "fnb_pg": 13084.0, "fnb_pct": 18.9, "up_user_평일": 25205.0, "up_tot_평일": 16044.0, "vis_평일": 627, "up_user_휴일": 29153.0, "up_tot_휴일": 20211.0, "vis_휴일": 2767}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 371, "users": 192, "vis_tot": 342, "up_user": 23089.0, "up_tot": 12962.0, "fnb": 42362.0, "guards": 150, "fnb_pg": 282.0, "fnb_pct": 0.9, "up_user_평일": 22882.0, "up_tot_평일": 11961.0, "vis_평일": 161, "up_user_휴일": 23204.0, "up_tot_휴일": 13591.0, "vis_휴일": 210}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 4996, "users": 3973, "vis_tot": 4602, "up_user": 31319.0, "up_tot": 27038.0, "fnb": 35811191.0, "guards": 629, "fnb_pg": 56934.0, "fnb_pct": 21.2, "up_user_평일": 29108.0, "up_tot_평일": 24676.0, "vis_평일": 1726, "up_user_휴일": 32229.0, "up_tot_휴일": 28036.0, "vis_휴일": 3270}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 1337, "users": 615, "vis_tot": 1323, "up_user": 23407.0, "up_tot": 10881.0, "fnb": 1424497.0, "guards": 708, "fnb_pg": 2012.0, "fnb_pct": 9.8, "up_user_평일": 22961.0, "up_tot_평일": 10255.0, "vis_평일": 473, "up_user_휴일": 23629.0, "up_tot_휴일": 11213.0, "vis_휴일": 864}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 10181, "users": 5513, "vis_tot": 9997, "up_user": 35649.0, "up_tot": 19659.0, "fnb": 26692818.0, "guards": 4484, "fnb_pg": 5953.0, "fnb_pct": 13.3, "up_user_평일": 40486.0, "up_tot_평일": 22308.0, "vis_평일": 2754, "up_user_휴일": 33918.0, "up_tot_휴일": 18710.0, "vis_휴일": 7427}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 3982, "users": 2186, "vis_tot": 3912, "up_user": 31667.0, "up_tot": 17695.0, "fnb": 14052092.0, "guards": 1726, "fnb_pg": 8141.0, "fnb_pct": 17.0, "up_user_평일": 30688.0, "up_tot_평일": 16662.0, "vis_평일": 652, "up_user_휴일": 31856.0, "up_tot_휴일": 17902.0, "vis_휴일": 3330}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 3557, "users": 1995, "vis_tot": 3557, "up_user": 28247.0, "up_tot": 15843.0, "fnb": 6701151.0, "guards": 1562, "fnb_pg": 4290.0, "fnb_pct": 11.9, "up_user_평일": 25057.0, "up_tot_평일": 13462.0, "vis_평일": 698, "up_user_휴일": 28985.0, "up_tot_휴일": 16424.0, "vis_휴일": 2859}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 414, "users": 133, "vis_tot": 263, "up_user": 44599.0, "up_tot": 22554.0, "fnb": 1133272.0, "guards": 130, "fnb_pg": 8717.0, "fnb_pct": 15.3, "up_user_평일": 44599.0, "up_tot_평일": 22554.0, "vis_평일": 414, "up_user_휴일": 0, "up_tot_휴일": 0, "vis_휴일": 0}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 2304, "users": 1198, "vis_tot": 2217, "up_user": 22850.0, "up_tot": 12348.0, "fnb": 5147997.0, "guards": 1019, "fnb_pg": 5052.0, "fnb_pct": 17.8, "up_user_평일": 17640.0, "up_tot_평일": 9143.0, "vis_평일": 883, "up_user_휴일": 25715.0, "up_tot_휴일": 14229.0, "vis_휴일": 1421}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 984, "users": 473, "vis_tot": 951, "up_user": 24573.0, "up_tot": 12222.0, "fnb": 2659729.0, "guards": 478, "fnb_pg": 5564.0, "fnb_pct": 22.0, "up_user_평일": 13743.0, "up_tot_평일": 6702.0, "vis_평일": 277, "up_user_휴일": 28214.0, "up_tot_휴일": 14127.0, "vis_휴일": 707}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 6465, "users": 4601, "vis_tot": 6051, "up_user": 27872.0, "up_tot": 21193.0, "fnb": 17427545.0, "guards": 1450, "fnb_pg": 12019.0, "fnb_pct": 12.6, "up_user_평일": 25478.0, "up_tot_평일": 20480.0, "vis_평일": 1394, "up_user_휴일": 28505.0, "up_tot_휴일": 21369.0, "vis_휴일": 5071}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 3286, "users": 1810, "vis_tot": 3262, "up_user": 30948.0, "up_tot": 17172.0, "fnb": 12441084.0, "guards": 1452, "fnb_pg": 8568.0, "fnb_pct": 21.2, "up_user_평일": 23456.0, "up_tot_평일": 13516.0, "vis_평일": 647, "up_user_휴일": 32802.0, "up_tot_휴일": 18035.0, "vis_휴일": 2639}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 4825, "users": 2587, "vis_tot": 4591, "up_user": 29928.0, "up_tot": 16864.0, "fnb": 6789271.0, "guards": 2004, "fnb_pg": 3388.0, "fnb_pct": 8.3, "up_user_평일": 28162.0, "up_tot_평일": 15702.0, "vis_평일": 896, "up_user_휴일": 30253.0, "up_tot_휴일": 17081.0, "vis_휴일": 3929}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 7082, "users": 4392, "vis_tot": 7017, "up_user": 27959.0, "up_tot": 17500.0, "fnb": 16029954.0, "guards": 2625, "fnb_pg": 6107.0, "fnb_pct": 12.9, "up_user_평일": 24814.0, "up_tot_평일": 14927.0, "vis_평일": 1344, "up_user_휴일": 28634.0, "up_tot_휴일": 18079.0, "vis_휴일": 5738}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 6106, "users": 3104, "vis_tot": 5978, "up_user": 35062.0, "up_tot": 18206.0, "fnb": 17020134.0, "guards": 2874, "fnb_pg": 5922.0, "fnb_pct": 15.4, "up_user_평일": 35176.0, "up_tot_평일": 18252.0, "vis_평일": 2576, "up_user_휴일": 34983.0, "up_tot_휴일": 18173.0, "vis_휴일": 3530}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 4080, "users": 2380, "vis_tot": 3672, "up_user": 27614.0, "up_tot": 17898.0, "fnb": 8293910.0, "guards": 1292, "fnb_pg": 6419.0, "fnb_pct": 10.3, "up_user_평일": 26281.0, "up_tot_평일": 16511.0, "vis_평일": 1087, "up_user_휴일": 27913.0, "up_tot_휴일": 18221.0, "vis_휴일": 2993}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 4424, "users": 2345, "vis_tot": 3858, "up_user": 31878.0, "up_tot": 19376.0, "fnb": 10729546.0, "guards": 1513, "fnb_pg": 7092.0, "fnb_pct": 12.3, "up_user_평일": 30820.0, "up_tot_평일": 19256.0, "vis_평일": 814, "up_user_휴일": 32066.0, "up_tot_휴일": 19397.0, "vis_휴일": 3610}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 2103, "users": 980, "vis_tot": 2020, "up_user": 29698.0, "up_tot": 14408.0, "fnb": 3097360.0, "guards": 1040, "fnb_pg": 2978.0, "fnb_pct": 10.2, "up_user_평일": 29528.0, "up_tot_평일": 14227.0, "vis_평일": 413, "up_user_휴일": 29731.0, "up_tot_휴일": 14443.0, "vis_휴일": 1690}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 4660, "users": 2891, "vis_tot": 4548, "up_user": 29108.0, "up_tot": 18503.0, "fnb": 12910275.0, "guards": 1657, "fnb_pg": 7791.0, "fnb_pct": 14.2, "up_user_평일": 31622.0, "up_tot_평일": 20884.0, "vis_평일": 711, "up_user_휴일": 28676.0, "up_tot_휴일": 18112.0, "vis_휴일": 3949}], "c26": [{"c": "거제", "pk": "트램폴린", "vis_raw": 3711, "users": 2319, "vis_tot": 3593, "up_user": 24163.0, "up_tot": 15595.0, "fnb": 5910446.0, "guards": 1274, "fnb_pg": 4639.0, "fnb_pct": 10.2, "up_user_평일": 24054.0, "up_tot_평일": 15393.0, "vis_평일": 1075, "up_user_휴일": 24205.0, "up_tot_휴일": 15676.0, "vis_휴일": 2636}, {"c": "광교", "pk": "더퍼스트", "vis_raw": 3163, "users": 1644, "vis_tot": 3140, "up_user": 29433.0, "up_tot": 15410.0, "fnb": 9814871.0, "guards": 1496, "fnb_pg": 6561.0, "fnb_pct": 20.2, "up_user_평일": 30798.0, "up_tot_평일": 16062.0, "vis_평일": 1022, "up_user_휴일": 28800.0, "up_tot_휴일": 15106.0, "vis_휴일": 2141}, {"c": "광주", "pk": "트램폴린", "vis_raw": 1952, "users": 1199, "vis_tot": 1831, "up_user": 27116.0, "up_tot": 17757.0, "fnb": 8112832.0, "guards": 632, "fnb_pg": 12837.0, "fnb_pct": 23.5, "up_user_평일": 33507.0, "up_tot_평일": 22087.0, "vis_평일": 376, "up_user_휴일": 26017.0, "up_tot_휴일": 17018.0, "vis_휴일": 1576}, {"c": "구미", "pk": "트램폴린", "vis_raw": 2824, "users": 1542, "vis_tot": 2638, "up_user": 28518.0, "up_tot": 16670.0, "fnb": 11060274.0, "guards": 1096, "fnb_pg": 10091.0, "fnb_pct": 23.9, "up_user_평일": 37789.0, "up_tot_평일": 19933.0, "vis_평일": 622, "up_user_휴일": 26647.0, "up_tot_휴일": 15924.0, "vis_휴일": 2202}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 5184, "users": 3168, "vis_tot": 5138, "up_user": 26311.0, "up_tot": 16223.0, "fnb": 10722362.0, "guards": 1970, "fnb_pg": 5443.0, "fnb_pct": 12.8, "up_user_평일": 29177.0, "up_tot_평일": 16546.0, "vis_평일": 1492, "up_user_휴일": 25310.0, "up_tot_휴일": 16096.0, "vis_휴일": 3692}, {"c": "덕은", "pk": "더퍼스트", "vis_raw": 39, "users": 24, "vis_tot": 39, "up_user": 46837.0, "up_tot": 28823.0, "fnb": 34545.0, "guards": 15, "fnb_pg": 2303.0, "fnb_pct": 3.1, "up_user_평일": 46837.0, "up_tot_평일": 28823.0, "vis_평일": 39, "up_user_휴일": 0, "up_tot_휴일": 0, "vis_휴일": 0}, {"c": "반포", "pk": "트램폴린", "vis_raw": 1193, "users": 895, "vis_tot": 1180, "up_user": 31521.0, "up_tot": 23908.0, "fnb": 8948456.0, "guards": 285, "fnb_pg": 31398.0, "fnb_pct": 23.2, "up_user_평일": 39060.0, "up_tot_평일": 27646.0, "vis_평일": 232, "up_user_휴일": 29942.0, "up_tot_휴일": 23056.0, "vis_휴일": 961}, {"c": "부산", "pk": "트램폴린", "vis_raw": 4480, "users": 2842, "vis_tot": 4249, "up_user": 29619.0, "up_tot": 19811.0, "fnb": 18922054.0, "guards": 1407, "fnb_pg": 13449.0, "fnb_pct": 19.3, "up_user_평일": 44249.0, "up_tot_평일": 26415.0, "vis_평일": 993, "up_user_휴일": 26412.0, "up_tot_휴일": 18145.0, "vis_휴일": 3487}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 281, "users": 162, "vis_tot": 281, "up_user": 18668.0, "up_tot": 10763.0, "fnb": 63728.0, "guards": 119, "fnb_pg": 536.0, "fnb_pct": 2.1, "up_user_평일": 17778.0, "up_tot_평일": 9815.0, "vis_평일": 96, "up_user_휴일": 19101.0, "up_tot_휴일": 11254.0, "vis_휴일": 185}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 4547, "users": 3610, "vis_tot": 4184, "up_user": 33330.0, "up_tot": 28757.0, "fnb": 32750810.0, "guards": 574, "fnb_pg": 57057.0, "fnb_pct": 20.2, "up_user_평일": 36380.0, "up_tot_평일": 32025.0, "vis_평일": 1641, "up_user_휴일": 31909.0, "up_tot_휴일": 27280.0, "vis_휴일": 2906}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 946, "users": 435, "vis_tot": 946, "up_user": 22349.0, "up_tot": 10277.0, "fnb": 1074909.0, "guards": 511, "fnb_pg": 2104.0, "fnb_pct": 11.1, "up_user_평일": 21169.0, "up_tot_평일": 9538.0, "vis_평일": 364, "up_user_휴일": 23064.0, "up_tot_휴일": 10739.0, "vis_휴일": 582}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 4336, "users": 1906, "vis_tot": 3430, "up_user": 37974.0, "up_tot": 21101.0, "fnb": 15987641.0, "guards": 1524, "fnb_pg": 10491.0, "fnb_pct": 17.1, "up_user_평일": 59751.0, "up_tot_평일": 26907.0, "vis_평일": 1307, "up_user_휴일": 34066.0, "up_tot_휴일": 19760.0, "vis_휴일": 3029}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 2464, "users": 1364, "vis_tot": 2427, "up_user": 34084.0, "up_tot": 19155.0, "fnb": 10442274.0, "guards": 1063, "fnb_pg": 9823.0, "fnb_pct": 18.6, "up_user_평일": 46717.0, "up_tot_평일": 25700.0, "vis_평일": 455, "up_user_휴일": 31290.0, "up_tot_휴일": 17670.0, "vis_휴일": 2009}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 2691, "users": 1579, "vis_tot": 2691, "up_user": 29115.0, "up_tot": 17084.0, "fnb": 6730650.0, "guards": 1112, "fnb_pg": 6053.0, "fnb_pct": 14.6, "up_user_평일": 34936.0, "up_tot_평일": 20025.0, "vis_평일": 485, "up_user_휴일": 27872.0, "up_tot_휴일": 16437.0, "vis_휴일": 2206}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 2269, "users": 1182, "vis_tot": 2114, "up_user": 27667.0, "up_tot": 15469.0, "fnb": 9383380.0, "guards": 932, "fnb_pg": 10068.0, "fnb_pct": 27.2, "up_user_평일": 26923.0, "up_tot_평일": 15519.0, "vis_평일": 757, "up_user_휴일": 27976.0, "up_tot_휴일": 15450.0, "vis_휴일": 1512}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 1994, "users": 1074, "vis_tot": 1994, "up_user": 25854.0, "up_tot": 13925.0, "fnb": 5505362.0, "guards": 920, "fnb_pg": 5984.0, "fnb_pct": 19.8, "up_user_평일": 28126.0, "up_tot_평일": 14415.0, "vis_평일": 759, "up_user_휴일": 24564.0, "up_tot_휴일": 13624.0, "vis_휴일": 1235}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 743, "users": 347, "vis_tot": 667, "up_user": 23755.0, "up_tot": 12358.0, "fnb": 1611731.0, "guards": 320, "fnb_pg": 5037.0, "fnb_pct": 18.0, "up_user_평일": 24302.0, "up_tot_평일": 12213.0, "vis_평일": 271, "up_user_휴일": 23539.0, "up_tot_휴일": 12418.0, "vis_휴일": 472}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 4991, "users": 3027, "vis_tot": 3928, "up_user": 30136.0, "up_tot": 23223.0, "fnb": 14881818.0, "guards": 901, "fnb_pg": 16517.0, "fnb_pct": 13.9, "up_user_평일": 36491.0, "up_tot_평일": 30546.0, "vis_평일": 1824, "up_user_휴일": 28061.0, "up_tot_휴일": 21078.0, "vis_휴일": 3167}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 1884, "users": 1026, "vis_tot": 1857, "up_user": 33265.0, "up_tot": 18379.0, "fnb": 8390637.0, "guards": 831, "fnb_pg": 10097.0, "fnb_pct": 21.9, "up_user_평일": 41264.0, "up_tot_평일": 21824.0, "vis_평일": 373, "up_user_휴일": 31529.0, "up_tot_휴일": 17590.0, "vis_휴일": 1511}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 6823, "users": 3566, "vis_tot": 6256, "up_user": 27425.0, "up_tot": 15632.0, "fnb": 8701001.0, "guards": 2690, "fnb_pg": 3235.0, "fnb_pct": 8.1, "up_user_평일": 28003.0, "up_tot_평일": 15772.0, "vis_평일": 2004, "up_user_휴일": 27246.0, "up_tot_휴일": 15589.0, "vis_휴일": 4819}, {"c": "원주퍼니", "pk": "기타", "vis_raw": 5835, "users": 5835, "vis_tot": 5835, "up_user": 11282.0, "up_tot": 11282.0, "fnb": 0.0, "guards": 0, "fnb_pg": 0, "fnb_pct": 0.0, "up_user_평일": 11339.0, "up_tot_평일": 11339.0, "vis_평일": 1200, "up_user_휴일": 11268.0, "up_tot_휴일": 11268.0, "vis_휴일": 4635}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 5851, "users": 3630, "vis_tot": 5802, "up_user": 30618.0, "up_tot": 19156.0, "fnb": 16379681.0, "guards": 2172, "fnb_pg": 7541.0, "fnb_pct": 14.6, "up_user_평일": 40352.0, "up_tot_평일": 22990.0, "vis_평일": 1226, "up_user_휴일": 28383.0, "up_tot_휴일": 18167.0, "vis_휴일": 4625}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 6083, "users": 3146, "vis_tot": 6017, "up_user": 36265.0, "up_tot": 18961.0, "fnb": 15356911.0, "guards": 2871, "fnb_pg": 5349.0, "fnb_pct": 13.3, "up_user_평일": 38057.0, "up_tot_평일": 19916.0, "vis_평일": 2925, "up_user_휴일": 34624.0, "up_tot_휴일": 18089.0, "vis_휴일": 3158}, {"c": "일산", "pk": "더퍼스트", "vis_raw": 2184, "users": 1215, "vis_tot": 2184, "up_user": 22374.0, "up_tot": 12447.0, "fnb": 4361683.0, "guards": 969, "fnb_pg": 4501.0, "fnb_pct": 16.0, "up_user_평일": 23770.0, "up_tot_평일": 12571.0, "vis_평일": 883, "up_user_휴일": 21503.0, "up_tot_휴일": 12363.0, "vis_휴일": 1301}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 5499, "users": 2847, "vis_tot": 4562, "up_user": 31195.0, "up_tot": 19468.0, "fnb": 13756543.0, "guards": 1715, "fnb_pg": 8021.0, "fnb_pct": 13.2, "up_user_평일": 36480.0, "up_tot_평일": 23102.0, "vis_평일": 1612, "up_user_휴일": 29947.0, "up_tot_휴일": 18625.0, "vis_휴일": 3887}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 3788, "users": 1966, "vis_tot": 3147, "up_user": 31366.0, "up_tot": 19595.0, "fnb": 5740727.0, "guards": 1181, "fnb_pg": 4861.0, "fnb_pct": 7.7, "up_user_평일": 44395.0, "up_tot_평일": 26824.0, "vis_평일": 1086, "up_user_휴일": 28871.0, "up_tot_휴일": 18154.0, "vis_휴일": 2702}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 1151, "users": 534, "vis_tot": 1082, "up_user": 30121.0, "up_tot": 14866.0, "fnb": 2231498.0, "guards": 548, "fnb_pg": 4072.0, "fnb_pct": 12.9, "up_user_평일": 28750.0, "up_tot_평일": 15420.0, "vis_평일": 289, "up_user_휴일": 30510.0, "up_tot_휴일": 14724.0, "vis_휴일": 862}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 3148, "users": 1924, "vis_tot": 3007, "up_user": 31492.0, "up_tot": 20150.0, "fnb": 11323472.0, "guards": 1083, "fnb_pg": 10456.0, "fnb_pct": 17.0, "up_user_평일": 47072.0, "up_tot_평일": 33650.0, "vis_평일": 545, "up_user_휴일": 28015.0, "up_tot_휴일": 17515.0, "vis_휴일": 2603}]}, "may17": {"p25": {"슈퍼파크": {"vis_raw": 24837, "users": 15254, "vis_tot": 23863, "rev": 445326268.0, "up_user": 29194.0, "up_tot": 18662.0, "fnb": 50243725.0, "guards": 8609, "fnb_pg": 5836.0, "fnb_pct": 10.9}, "더퍼스트": {"vis_raw": 20896, "users": 11220, "vis_tot": 20592, "rev": 359949684.0, "up_user": 32081.0, "up_tot": 17480.0, "fnb": 58048854.0, "guards": 9372, "fnb_pg": 6194.0, "fnb_pct": 16.0}, "트램폴린": {"vis_raw": 15330, "users": 9969, "vis_tot": 15023, "rev": 274629789.0, "up_user": 27548.0, "up_tot": 18281.0, "fnb": 49065715.0, "guards": 5054, "fnb_pg": 9708.0, "fnb_pct": 17.4}, "기타": {"vis_raw": 5599, "users": 5144, "vis_tot": 5586, "rev": 64456419.0, "up_user": 12530.0, "up_tot": 11539.0, "fnb": 621956.0, "guards": 442, "fnb_pg": 1407.0, "fnb_pct": 1.0}, "전체": {"vis_raw": 66662, "users": 41587, "vis_tot": 65064, "rev": 1144362160.0, "up_user": 27517.0, "up_tot": 17588.0, "fnb": 157980250.0, "guards": 23477, "fnb_pg": 6729.0, "fnb_pct": 13.5}, "원주단독": {"up_user": 28769.0, "up_tot": 16462.0, "vis_raw": 5119}}, "p26": {"슈퍼파크": {"vis_raw": 21701, "users": 13194, "vis_tot": 21019, "rev": 392495180.0, "up_user": 29748.0, "up_tot": 18673.0, "fnb": 47208913.0, "guards": 7825, "fnb_pg": 6033.0, "fnb_pct": 11.6}, "더퍼스트": {"vis_raw": 17814, "users": 9493, "vis_tot": 17484, "rev": 305972178.0, "up_user": 32231.0, "up_tot": 17500.0, "fnb": 50175469.0, "guards": 7991, "fnb_pg": 6279.0, "fnb_pct": 16.0}, "트램폴린": {"vis_raw": 13337, "users": 8769, "vis_tot": 13065, "rev": 247564874.0, "up_user": 28232.0, "up_tot": 18949.0, "fnb": 43482079.0, "guards": 4296, "fnb_pg": 10122.0, "fnb_pct": 16.5}, "기타": {"vis_raw": 4735, "users": 4355, "vis_tot": 4729, "rev": 58051836.0, "up_user": 13330.0, "up_tot": 12276.0, "fnb": 467818.0, "guards": 374, "fnb_pg": 1251.0, "fnb_pct": 0.8}, "전체": {"vis_raw": 57587, "users": 35811, "vis_tot": 56297, "rev": 1004084068.0, "up_user": 28038.0, "up_tot": 17835.0, "fnb": 141334279.0, "guards": 20486, "fnb_pg": 6899.0, "fnb_pct": 13.6}, "원주단독": {"up_user": 28143.0, "up_tot": 16019.0, "vis_raw": 5174}}, "c25": [{"c": "거제", "pk": "트램폴린", "vis_raw": 3131, "users": 2032, "vis_tot": 3119, "up_user": 25782.0, "up_tot": 16797.0, "fnb": 4629499.0, "guards": 1087, "fnb_pg": 4259.0, "fnb_pct": 8.8, "up_user_평일": 24638.0, "up_tot_평일": 16616.0, "vis_평일": 344, "up_user_휴일": 25929.0, "up_tot_휴일": 16819.0, "vis_휴일": 2787}, {"c": "광주", "pk": "트램폴린", "vis_raw": 1697, "users": 1009, "vis_tot": 1595, "up_user": 27374.0, "up_tot": 17317.0, "fnb": 6982184.0, "guards": 586, "fnb_pg": 11915.0, "fnb_pct": 23.8, "up_user_평일": 32160.0, "up_tot_평일": 21927.0, "vis_평일": 128, "up_user_휴일": 27151.0, "up_tot_휴일": 17118.0, "vis_휴일": 1569}, {"c": "구미", "pk": "트램폴린", "vis_raw": 1944, "users": 1041, "vis_tot": 1844, "up_user": 27398.0, "up_tot": 15467.0, "fnb": 6811319.0, "guards": 803, "fnb_pg": 8482.0, "fnb_pct": 22.8, "up_user_평일": 20012.0, "up_tot_평일": 12062.0, "vis_평일": 99, "up_user_휴일": 27723.0, "up_tot_휴일": 15607.0, "vis_휴일": 1845}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 3621, "users": 2249, "vis_tot": 3621, "up_user": 25628.0, "up_tot": 15917.0, "fnb": 6500184.0, "guards": 1372, "fnb_pg": 4738.0, "fnb_pct": 11.3, "up_user_평일": 21916.0, "up_tot_평일": 13793.0, "vis_평일": 286, "up_user_휴일": 25951.0, "up_tot_휴일": 16100.0, "vis_휴일": 3335}, {"c": "반포", "pk": "트램폴린", "vis_raw": 630, "users": 361, "vis_tot": 630, "up_user": 33452.0, "up_tot": 19168.0, "fnb": 3119864.0, "guards": 269, "fnb_pg": 11598.0, "fnb_pct": 25.8, "up_user_평일": 31533.0, "up_tot_평일": 19376.0, "vis_평일": 83, "up_user_휴일": 33768.0, "up_tot_휴일": 19137.0, "vis_휴일": 547}, {"c": "부산", "pk": "트램폴린", "vis_raw": 2022, "users": 1348, "vis_tot": 2022, "up_user": 29539.0, "up_tot": 19693.0, "fnb": 8343984.0, "guards": 674, "fnb_pg": 12380.0, "fnb_pct": 20.4, "up_user_평일": 22576.0, "up_tot_평일": 16041.0, "vis_평일": 114, "up_user_휴일": 29985.0, "up_tot_휴일": 19911.0, "vis_휴일": 1908}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 210, "users": 120, "vis_tot": 197, "up_user": 21511.0, "up_tot": 13103.0, "fnb": 7818.0, "guards": 77, "fnb_pg": 102.0, "fnb_pct": 0.3, "up_user_평일": 16581.0, "up_tot_평일": 11568.0, "vis_평일": 56, "up_user_휴일": 23155.0, "up_tot_휴일": 13532.0, "vis_휴일": 154}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 2285, "users": 1929, "vis_tot": 2192, "up_user": 29325.0, "up_tot": 25806.0, "fnb": 12678681.0, "guards": 263, "fnb_pg": 48208.0, "fnb_pct": 21.0, "up_user_평일": 31002.0, "up_tot_평일": 29059.0, "vis_평일": 414, "up_user_휴일": 28980.0, "up_tot_휴일": 25186.0, "vis_휴일": 1871}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 743, "users": 378, "vis_tot": 743, "up_user": 21836.0, "up_tot": 11109.0, "fnb": 614138.0, "guards": 365, "fnb_pg": 1683.0, "fnb_pct": 7.4, "up_user_평일": 20601.0, "up_tot_평일": 10860.0, "vis_평일": 129, "up_user_휴일": 22107.0, "up_tot_휴일": 11162.0, "vis_휴일": 614}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 4902, "users": 2638, "vis_tot": 4699, "up_user": 35294.0, "up_tot": 19814.0, "fnb": 14840001.0, "guards": 2061, "fnb_pg": 7200.0, "fnb_pct": 15.6, "up_user_평일": 33964.0, "up_tot_평일": 19936.0, "vis_평일": 550, "up_user_휴일": 35446.0, "up_tot_휴일": 19801.0, "vis_휴일": 4352}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 1872, "users": 1081, "vis_tot": 1851, "up_user": 30298.0, "up_tot": 17695.0, "fnb": 6226183.0, "guards": 770, "fnb_pg": 8086.0, "fnb_pct": 18.9, "up_user_평일": 28409.0, "up_tot_평일": 17382.0, "vis_평일": 173, "up_user_휴일": 30476.0, "up_tot_휴일": 17723.0, "vis_휴일": 1699}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 1739, "users": 999, "vis_tot": 1739, "up_user": 29081.0, "up_tot": 16706.0, "fnb": 3232000.0, "guards": 740, "fnb_pg": 4368.0, "fnb_pct": 11.1, "up_user_평일": 28078.0, "up_tot_평일": 16648.0, "vis_평일": 113, "up_user_휴일": 29154.0, "up_tot_휴일": 16710.0, "vis_휴일": 1626}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 3697, "users": 1957, "vis_tot": 3617, "up_user": 31083.0, "up_tot": 16818.0, "fnb": 11146655.0, "guards": 1660, "fnb_pg": 6715.0, "fnb_pct": 18.0, "up_user_평일": 37598.0, "up_tot_평일": 20545.0, "vis_평일": 446, "up_user_휴일": 30342.0, "up_tot_휴일": 16398.0, "vis_휴일": 3251}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 1295, "users": 698, "vis_tot": 1295, "up_user": 25257.0, "up_tot": 13613.0, "fnb": 2858967.0, "guards": 597, "fnb_pg": 4789.0, "fnb_pct": 16.2, "up_user_평일": 19388.0, "up_tot_평일": 10663.0, "vis_평일": 80, "up_user_휴일": 25652.0, "up_tot_휴일": 13808.0, "vis_휴일": 1215}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 490, "users": 233, "vis_tot": 490, "up_user": 24361.0, "up_tot": 11584.0, "fnb": 1063455.0, "guards": 257, "fnb_pg": 4138.0, "fnb_pct": 18.7, "up_user_평일": 27548.0, "up_tot_평일": 12453.0, "vis_평일": 73, "up_user_휴일": 23835.0, "up_tot_휴일": 11432.0, "vis_휴일": 417}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 5458, "users": 3748, "vis_tot": 5189, "up_user": 28975.0, "up_tot": 20929.0, "fnb": 11843590.0, "guards": 1441, "fnb_pg": 8219.0, "fnb_pct": 10.4, "up_user_평일": 27541.0, "up_tot_평일": 20843.0, "vis_평일": 413, "up_user_휴일": 29102.0, "up_tot_휴일": 20936.0, "vis_휴일": 5045}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 1558, "users": 830, "vis_tot": 1558, "up_user": 33235.0, "up_tot": 17705.0, "fnb": 5268499.0, "guards": 728, "fnb_pg": 7237.0, "fnb_pct": 18.9, "up_user_평일": 33423.0, "up_tot_평일": 19440.0, "vis_평일": 98, "up_user_휴일": 33221.0, "up_tot_휴일": 17589.0, "vis_휴일": 1460}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 5119, "users": 2773, "vis_tot": 4846, "up_user": 28769.0, "up_tot": 16462.0, "fnb": 7035274.0, "guards": 2073, "fnb_pg": 3394.0, "fnb_pct": 8.4, "up_user_평일": 27567.0, "up_tot_평일": 16730.0, "vis_평일": 470, "up_user_휴일": 28886.0, "up_tot_휴일": 16438.0, "vis_휴일": 4649}, {"c": "원주퍼니", "pk": "기타", "vis_raw": 4646, "users": 4646, "vis_tot": 4646, "up_user": 11541.0, "up_tot": 11541.0, "fnb": 0.0, "guards": 0, "fnb_pg": 0, "fnb_pct": 0.0, "up_user_평일": 10535.0, "up_tot_평일": 10535.0, "vis_평일": 648, "up_user_휴일": 11704.0, "up_tot_휴일": 11704.0, "vis_휴일": 3998}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 4177, "users": 2709, "vis_tot": 4162, "up_user": 28402.0, "up_tot": 18486.0, "fnb": 9486498.0, "guards": 1453, "fnb_pg": 6529.0, "fnb_pct": 12.3, "up_user_평일": 26997.0, "up_tot_평일": 17648.0, "vis_평일": 257, "up_user_휴일": 28495.0, "up_tot_휴일": 18542.0, "vis_휴일": 3920}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 4203, "users": 2220, "vis_tot": 4203, "up_user": 35220.0, "up_tot": 18603.0, "fnb": 12120547.0, "guards": 1983, "fnb_pg": 6112.0, "fnb_pct": 15.5, "up_user_평일": 33448.0, "up_tot_평일": 18271.0, "vis_평일": 562, "up_user_휴일": 35504.0, "up_tot_휴일": 18654.0, "vis_휴일": 3641}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 3589, "users": 2106, "vis_tot": 3303, "up_user": 27511.0, "up_tot": 17541.0, "fnb": 5759727.0, "guards": 1197, "fnb_pg": 4812.0, "fnb_pct": 9.2, "up_user_평일": 24874.0, "up_tot_평일": 16709.0, "vis_평일": 312, "up_user_휴일": 27626.0, "up_tot_휴일": 17575.0, "vis_휴일": 3277}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 3348, "users": 1991, "vis_tot": 3240, "up_user": 31983.0, "up_tot": 19654.0, "fnb": 7988091.0, "guards": 1249, "fnb_pg": 6396.0, "fnb_pct": 12.2, "up_user_평일": 30156.0, "up_tot_평일": 19120.0, "vis_평일": 273, "up_user_휴일": 32131.0, "up_tot_휴일": 19695.0, "vis_휴일": 3075}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 1140, "users": 564, "vis_tot": 1140, "up_user": 26825.0, "up_tot": 13271.0, "fnb": 1292547.0, "guards": 576, "fnb_pg": 2244.0, "fnb_pct": 8.5, "up_user_평일": 25573.0, "up_tot_평일": 12944.0, "vis_평일": 81, "up_user_휴일": 26923.0, "up_tot_휴일": 13296.0, "vis_휴일": 1059}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 3146, "users": 1927, "vis_tot": 3123, "up_user": 30304.0, "up_tot": 18699.0, "fnb": 8130545.0, "guards": 1196, "fnb_pg": 6798.0, "fnb_pct": 13.7, "up_user_평일": 30026.0, "up_tot_평일": 22085.0, "vis_평일": 276, "up_user_휴일": 30337.0, "up_tot_휴일": 18371.0, "vis_휴일": 2870}], "c26": [{"c": "거제", "pk": "트램폴린", "vis_raw": 2718, "users": 1750, "vis_tot": 2718, "up_user": 25704.0, "up_tot": 16550.0, "fnb": 4877383.0, "guards": 968, "fnb_pg": 5039.0, "fnb_pct": 10.8, "up_user_평일": 24911.0, "up_tot_평일": 16366.0, "vis_평일": 551, "up_user_휴일": 25911.0, "up_tot_휴일": 16596.0, "vis_휴일": 2167}, {"c": "광교", "pk": "더퍼스트", "vis_raw": 1449, "users": 740, "vis_tot": 1432, "up_user": 30010.0, "up_tot": 15508.0, "fnb": 3973728.0, "guards": 692, "fnb_pg": 5742.0, "fnb_pct": 17.6, "up_user_평일": 29921.0, "up_tot_평일": 15814.0, "vis_평일": 280, "up_user_휴일": 30030.0, "up_tot_휴일": 15439.0, "vis_휴일": 1169}, {"c": "광주", "pk": "트램폴린", "vis_raw": 1269, "users": 784, "vis_tot": 1208, "up_user": 27555.0, "up_tot": 17883.0, "fnb": 4763083.0, "guards": 424, "fnb_pg": 11234.0, "fnb_pct": 21.1, "up_user_평일": 30921.0, "up_tot_평일": 20311.0, "vis_평일": 163, "up_user_휴일": 27240.0, "up_tot_휴일": 17660.0, "vis_휴일": 1106}, {"c": "구미", "pk": "트램폴린", "vis_raw": 1512, "users": 879, "vis_tot": 1493, "up_user": 28356.0, "up_tot": 16695.0, "fnb": 6140730.0, "guards": 614, "fnb_pg": 10001.0, "fnb_pct": 24.4, "up_user_평일": 28536.0, "up_tot_평일": 15344.0, "vis_평일": 218, "up_user_휴일": 28331.0, "up_tot_휴일": 16902.0, "vis_휴일": 1294}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 3010, "users": 1869, "vis_tot": 3010, "up_user": 26269.0, "up_tot": 16311.0, "fnb": 5267544.0, "guards": 1141, "fnb_pg": 4617.0, "fnb_pct": 10.7, "up_user_평일": 25202.0, "up_tot_평일": 15113.0, "vis_평일": 572, "up_user_휴일": 26509.0, "up_tot_휴일": 16593.0, "vis_휴일": 2438}, {"c": "덕은", "pk": "더퍼스트", "vis_raw": 1313, "users": 732, "vis_tot": 1313, "up_user": 24536.0, "up_tot": 13679.0, "fnb": 1242818.0, "guards": 581, "fnb_pg": 2139.0, "fnb_pct": 6.9, "up_user_평일": 22476.0, "up_tot_평일": 13025.0, "vis_평일": 283, "up_user_휴일": 25131.0, "up_tot_휴일": 13858.0, "vis_휴일": 1030}, {"c": "반포", "pk": "트램폴린", "vis_raw": 416, "users": 312, "vis_tot": 416, "up_user": 32223.0, "up_tot": 24167.0, "fnb": 2360511.0, "guards": 104, "fnb_pg": 22697.0, "fnb_pct": 21.8, "up_user_평일": 30782.0, "up_tot_평일": 25146.0, "vis_평일": 71, "up_user_휴일": 32552.0, "up_tot_휴일": 23966.0, "vis_휴일": 345}, {"c": "부산", "pk": "트램폴린", "vis_raw": 2304, "users": 1447, "vis_tot": 2208, "up_user": 30691.0, "up_tot": 20113.0, "fnb": 9067965.0, "guards": 761, "fnb_pg": 11916.0, "fnb_pct": 17.7, "up_user_평일": 31558.0, "up_tot_평일": 20651.0, "vis_평일": 394, "up_user_휴일": 30556.0, "up_tot_휴일": 20029.0, "vis_휴일": 1910}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 216, "users": 117, "vis_tot": 210, "up_user": 24575.0, "up_tot": 13692.0, "fnb": 33545.0, "guards": 93, "fnb_pg": 361.0, "fnb_pct": 1.1, "up_user_평일": 23671.0, "up_tot_평일": 13115.0, "vis_평일": 80, "up_user_휴일": 25063.0, "up_tot_휴일": 14006.0, "vis_휴일": 136}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 2108, "users": 1728, "vis_tot": 2012, "up_user": 30378.0, "up_tot": 26090.0, "fnb": 11004863.0, "guards": 284, "fnb_pg": 38750.0, "fnb_pct": 18.5, "up_user_평일": 31403.0, "up_tot_평일": 26849.0, "vis_평일": 479, "up_user_휴일": 30125.0, "up_tot_휴일": 25902.0, "vis_휴일": 1629}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 537, "users": 256, "vis_tot": 537, "up_user": 22348.0, "up_tot": 10654.0, "fnb": 434273.0, "guards": 281, "fnb_pg": 1545.0, "fnb_pct": 7.6, "up_user_평일": 21728.0, "up_tot_평일": 10566.0, "vis_평일": 146, "up_user_휴일": 22586.0, "up_tot_휴일": 10686.0, "vis_휴일": 391}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 2766, "users": 1441, "vis_tot": 2566, "up_user": 37470.0, "up_tot": 21042.0, "fnb": 10249727.0, "guards": 1125, "fnb_pg": 9111.0, "fnb_pct": 17.9, "up_user_평일": 36004.0, "up_tot_평일": 20149.0, "vis_평일": 715, "up_user_휴일": 37863.0, "up_tot_휴일": 21283.0, "vis_휴일": 2051}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 1347, "users": 707, "vis_tot": 1295, "up_user": 35596.0, "up_tot": 19433.0, "fnb": 5266726.0, "guards": 588, "fnb_pg": 8957.0, "fnb_pct": 19.4, "up_user_평일": 29475.0, "up_tot_평일": 16336.0, "vis_평일": 301, "up_user_휴일": 37080.0, "up_tot_휴일": 20171.0, "vis_휴일": 1046}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 1615, "users": 941, "vis_tot": 1615, "up_user": 29693.0, "up_tot": 17301.0, "fnb": 3889317.0, "guards": 674, "fnb_pg": 5770.0, "fnb_pct": 13.9, "up_user_평일": 27155.0, "up_tot_평일": 16031.0, "vis_평일": 249, "up_user_휴일": 30163.0, "up_tot_휴일": 17532.0, "vis_휴일": 1366}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 1158, "users": 610, "vis_tot": 1126, "up_user": 30555.0, "up_tot": 16553.0, "fnb": 4343474.0, "guards": 516, "fnb_pg": 8418.0, "fnb_pct": 22.9, "up_user_평일": 23576.0, "up_tot_평일": 13913.0, "vis_평일": 276, "up_user_휴일": 32712.0, "up_tot_휴일": 17283.0, "vis_휴일": 882}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 1132, "users": 593, "vis_tot": 1132, "up_user": 27282.0, "up_tot": 14292.0, "fnb": 2602999.0, "guards": 539, "fnb_pg": 4829.0, "fnb_pct": 16.1, "up_user_평일": 23353.0, "up_tot_평일": 12765.0, "vis_평일": 236, "up_user_휴일": 28374.0, "up_tot_휴일": 14694.0, "vis_휴일": 896}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 289, "users": 147, "vis_tot": 289, "up_user": 29863.0, "up_tot": 15190.0, "fnb": 617638.0, "guards": 142, "fnb_pg": 4350.0, "fnb_pct": 14.1, "up_user_평일": 26049.0, "up_tot_평일": 14066.0, "vis_평일": 50, "up_user_휴일": 30721.0, "up_tot_휴일": 15425.0, "vis_휴일": 239}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 3938, "users": 2769, "vis_tot": 3865, "up_user": 30620.0, "up_tot": 21937.0, "fnb": 12478817.0, "guards": 1096, "fnb_pg": 11386.0, "fnb_pct": 14.3, "up_user_평일": 28881.0, "up_tot_평일": 21243.0, "vis_평일": 852, "up_user_휴일": 31074.0, "up_tot_휴일": 22113.0, "vis_휴일": 3086}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 979, "users": 543, "vis_tot": 966, "up_user": 35823.0, "up_tot": 20137.0, "fnb": 3778726.0, "guards": 423, "fnb_pg": 8933.0, "fnb_pct": 18.5, "up_user_평일": 32491.0, "up_tot_평일": 18707.0, "vis_평일": 211, "up_user_휴일": 36709.0, "up_tot_휴일": 20505.0, "vis_휴일": 768}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 5174, "users": 2817, "vis_tot": 4949, "up_user": 28143.0, "up_tot": 16019.0, "fnb": 6958363.0, "guards": 2132, "fnb_pg": 3264.0, "fnb_pct": 8.4, "up_user_평일": 28159.0, "up_tot_평일": 15743.0, "vis_평일": 1122, "up_user_휴일": 28139.0, "up_tot_휴일": 16082.0, "vis_휴일": 4052}, {"c": "원주퍼니", "pk": "기타", "vis_raw": 3982, "users": 3982, "vis_tot": 3982, "up_user": 12420.0, "up_tot": 12420.0, "fnb": 0.0, "guards": 0, "fnb_pg": 0, "fnb_pct": 0.0, "up_user_평일": 12439.0, "up_tot_평일": 12439.0, "vis_평일": 1044, "up_user_휴일": 12413.0, "up_tot_휴일": 12413.0, "vis_휴일": 2938}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 4211, "users": 2637, "vis_tot": 4166, "up_user": 29314.0, "up_tot": 18555.0, "fnb": 9481364.0, "guards": 1529, "fnb_pg": 6201.0, "fnb_pct": 12.1, "up_user_평일": 28873.0, "up_tot_평일": 17739.0, "vis_평일": 848, "up_user_휴일": 29422.0, "up_tot_휴일": 18764.0, "vis_휴일": 3363}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 3984, "users": 2128, "vis_tot": 3968, "up_user": 35692.0, "up_tot": 19141.0, "fnb": 10596453.0, "guards": 1840, "fnb_pg": 5759.0, "fnb_pct": 13.9, "up_user_평일": 34517.0, "up_tot_평일": 18778.0, "vis_평일": 954, "up_user_휴일": 36071.0, "up_tot_휴일": 19256.0, "vis_휴일": 3030}, {"c": "일산", "pk": "더퍼스트", "vis_raw": 922, "users": 496, "vis_tot": 922, "up_user": 24248.0, "up_tot": 13045.0, "fnb": 1761773.0, "guards": 426, "fnb_pg": 4136.0, "fnb_pct": 14.6, "up_user_평일": 21801.0, "up_tot_평일": 11506.0, "vis_평일": 216, "up_user_휴일": 24978.0, "up_tot_휴일": 13515.0, "vis_휴일": 706}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 3151, "users": 1886, "vis_tot": 2998, "up_user": 29896.0, "up_tot": 18807.0, "fnb": 7901729.0, "guards": 1112, "fnb_pg": 7106.0, "fnb_pct": 13.4, "up_user_평일": 29755.0, "up_tot_평일": 18837.0, "vis_평일": 679, "up_user_휴일": 29927.0, "up_tot_휴일": 18801.0, "vis_휴일": 2472}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 2669, "users": 1524, "vis_tot": 2560, "up_user": 31087.0, "up_tot": 18506.0, "fnb": 3027546.0, "guards": 1036, "fnb_pg": 2922.0, "fnb_pct": 6.1, "up_user_평일": 28860.0, "up_tot_평일": 18016.0, "vis_평일": 534, "up_user_휴일": 31653.0, "up_tot_휴일": 18624.0, "vis_휴일": 2135}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 860, "users": 415, "vis_tot": 860, "up_user": 29072.0, "up_tot": 14029.0, "fnb": 1852090.0, "guards": 445, "fnb_pg": 4162.0, "fnb_pct": 15.4, "up_user_평일": 32389.0, "up_tot_평일": 15665.0, "vis_평일": 153, "up_user_휴일": 28352.0, "up_tot_휴일": 13675.0, "vis_휴일": 707}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 2558, "users": 1561, "vis_tot": 2481, "up_user": 30344.0, "up_tot": 19092.0, "fnb": 7361094.0, "guards": 920, "fnb_pg": 8001.0, "fnb_pct": 14.6, "up_user_평일": 29810.0, "up_tot_평일": 19234.0, "vis_평일": 443, "up_user_휴일": 30457.0, "up_tot_휴일": 19063.0, "vis_휴일": 2115}]}, "may15": {"p25": {"슈퍼파크": {"vis_raw": 20812, "users": 12676, "vis_tot": 19863, "rev": 372477350.0, "up_user": 29384.0, "up_tot": 18752.0, "fnb": 41929772.0, "guards": 7187, "fnb_pg": 5834.0, "fnb_pct": 10.8}, "더퍼스트": {"vis_raw": 17289, "users": 9203, "vis_tot": 16985, "rev": 297676059.0, "up_user": 32346.0, "up_tot": 17526.0, "fnb": 48120205.0, "guards": 7782, "fnb_pg": 6184.0, "fnb_pct": 16.0}, "트램폴린": {"vis_raw": 12306, "users": 7969, "vis_tot": 11999, "rev": 221533162.0, "up_user": 27799.0, "up_tot": 18463.0, "fnb": 39890333.0, "guards": 4030, "fnb_pg": 9898.0, "fnb_pct": 17.4}, "기타": {"vis_raw": 4571, "users": 4239, "vis_tot": 4558, "rev": 52909409.0, "up_user": 12482.0, "up_tot": 11608.0, "fnb": 419455.0, "guards": 319, "fnb_pg": 1315.0, "fnb_pct": 0.8}, "전체": {"vis_raw": 54978, "users": 34087, "vis_tot": 53405, "rev": 944595980.0, "up_user": 27711.0, "up_tot": 17687.0, "fnb": 130359765.0, "guards": 19318, "fnb_pg": 6748.0, "fnb_pct": 13.4}, "원주단독": {"up_user": 28693.0, "up_tot": 16488.0, "vis_raw": 4434}}, "p26": {"슈퍼파크": {"vis_raw": 20941, "users": 12920, "vis_tot": 20586, "rev": 385259641.0, "up_user": 29819.0, "up_tot": 18715.0, "fnb": 46235550.0, "guards": 7666, "fnb_pg": 6031.0, "fnb_pct": 11.7}, "더퍼스트": {"vis_raw": 17056, "users": 9143, "vis_tot": 16781, "rev": 295694153.0, "up_user": 32341.0, "up_tot": 17621.0, "fnb": 48594154.0, "guards": 7638, "fnb_pg": 6362.0, "fnb_pct": 16.1}, "트램폴린": {"vis_raw": 12910, "users": 8520, "vis_tot": 12684, "rev": 240737797.0, "up_user": 28256.0, "up_tot": 18980.0, "fnb": 42475785.0, "guards": 4164, "fnb_pg": 10201.0, "fnb_pct": 16.7}, "기타": {"vis_raw": 4526, "users": 4196, "vis_tot": 4526, "rev": 56074302.0, "up_user": 13364.0, "up_tot": 12389.0, "fnb": 401046.0, "guards": 330, "fnb_pg": 1215.0, "fnb_pct": 0.7}, "전체": {"vis_raw": 55433, "users": 34779, "vis_tot": 54577, "rev": 977765893.0, "up_user": 28114.0, "up_tot": 17915.0, "fnb": 137706535.0, "guards": 19798, "fnb_pg": 6956.0, "fnb_pct": 13.7}, "원주단독": {"up_user": 28226.0, "up_tot": 16184.0, "vis_raw": 4829}}, "c25": [{"c": "거제", "pk": "트램폴린", "vis_raw": 2516, "users": 1643, "vis_tot": 2504, "up_user": 25891.0, "up_tot": 16988.0, "fnb": 3769045.0, "guards": 861, "fnb_pg": 4378.0, "fnb_pct": 8.8, "up_user_평일": 25208.0, "up_tot_평일": 17179.0, "vis_평일": 270, "up_user_휴일": 25977.0, "up_tot_휴일": 16965.0, "vis_휴일": 2246}, {"c": "광주", "pk": "트램폴린", "vis_raw": 1341, "users": 783, "vis_tot": 1239, "up_user": 27697.0, "up_tot": 17503.0, "fnb": 5466092.0, "guards": 456, "fnb_pg": 11987.0, "fnb_pct": 23.3, "up_user_평일": 33924.0, "up_tot_평일": 22616.0, "vis_평일": 116, "up_user_휴일": 27396.0, "up_tot_휴일": 17270.0, "vis_휴일": 1225}, {"c": "구미", "pk": "트램폴린", "vis_raw": 1411, "users": 722, "vis_tot": 1311, "up_user": 28232.0, "up_tot": 15548.0, "fnb": 5026501.0, "guards": 589, "fnb_pg": 8534.0, "fnb_pct": 23.2, "up_user_평일": 22926.0, "up_tot_평일": 13510.0, "vis_평일": 82, "up_user_휴일": 28486.0, "up_tot_휴일": 15639.0, "vis_휴일": 1329}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 2997, "users": 1861, "vis_tot": 2997, "up_user": 25808.0, "up_tot": 16025.0, "fnb": 5368002.0, "guards": 1136, "fnb_pg": 4725.0, "fnb_pct": 11.2, "up_user_평일": 21621.0, "up_tot_평일": 14044.0, "vis_평일": 234, "up_user_휴일": 26180.0, "up_tot_휴일": 16193.0, "vis_휴일": 2763}, {"c": "반포", "pk": "트램폴린", "vis_raw": 511, "users": 294, "vis_tot": 511, "up_user": 34380.0, "up_tot": 19780.0, "fnb": 2662638.0, "guards": 217, "fnb_pg": 12270.0, "fnb_pct": 26.3, "up_user_평일": 33433.0, "up_tot_평일": 21275.0, "vis_평일": 66, "up_user_휴일": 34538.0, "up_tot_휴일": 19559.0, "vis_휴일": 445}, {"c": "부산", "pk": "트램폴린", "vis_raw": 1607, "users": 1066, "vis_tot": 1607, "up_user": 29912.0, "up_tot": 19842.0, "fnb": 6831565.0, "guards": 541, "fnb_pg": 12628.0, "fnb_pct": 20.7, "up_user_평일": 26628.0, "up_tot_평일": 19579.0, "vis_평일": 102, "up_user_휴일": 30161.0, "up_tot_휴일": 19860.0, "vis_휴일": 1505}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 168, "users": 94, "vis_tot": 155, "up_user": 23013.0, "up_tot": 13956.0, "fnb": 7818.0, "guards": 61, "fnb_pg": 128.0, "fnb_pct": 0.3, "up_user_평일": 19656.0, "up_tot_평일": 13366.0, "vis_평일": 38, "up_user_휴일": 23754.0, "up_tot_휴일": 14070.0, "vis_휴일": 130}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 1923, "users": 1600, "vis_tot": 1830, "up_user": 29314.0, "up_tot": 25630.0, "fnb": 10766490.0, "guards": 230, "fnb_pg": 46811.0, "fnb_pct": 21.6, "up_user_평일": 30595.0, "up_tot_평일": 28608.0, "vis_평일": 371, "up_user_휴일": 29033.0, "up_tot_휴일": 25027.0, "vis_휴일": 1552}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 530, "users": 272, "vis_tot": 530, "up_user": 21841.0, "up_tot": 11209.0, "fnb": 411637.0, "guards": 258, "fnb_pg": 1595.0, "fnb_pct": 6.9, "up_user_평일": 22501.0, "up_tot_평일": 11077.0, "vis_평일": 65, "up_user_휴일": 21753.0, "up_tot_휴일": 11227.0, "vis_휴일": 465}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 3987, "users": 2110, "vis_tot": 3784, "up_user": 35398.0, "up_tot": 19738.0, "fnb": 11987455.0, "guards": 1674, "fnb_pg": 7161.0, "fnb_pct": 15.6, "up_user_평일": 34242.0, "up_tot_평일": 20268.0, "vis_평일": 509, "up_user_휴일": 35552.0, "up_tot_휴일": 19673.0, "vis_휴일": 3478}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 1581, "users": 913, "vis_tot": 1560, "up_user": 30683.0, "up_tot": 17958.0, "fnb": 5387092.0, "guards": 647, "fnb_pg": 8326.0, "fnb_pct": 19.1, "up_user_평일": 29859.0, "up_tot_평일": 18359.0, "vis_평일": 169, "up_user_휴일": 30775.0, "up_tot_휴일": 17916.0, "vis_휴일": 1412}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 1475, "users": 842, "vis_tot": 1475, "up_user": 28981.0, "up_tot": 16544.0, "fnb": 2791455.0, "guards": 633, "fnb_pg": 4410.0, "fnb_pct": 11.4, "up_user_평일": 28180.0, "up_tot_평일": 17014.0, "vis_평일": 106, "up_user_휴일": 29047.0, "up_tot_휴일": 16507.0, "vis_휴일": 1369}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 2980, "users": 1567, "vis_tot": 2900, "up_user": 31770.0, "up_tot": 17167.0, "fnb": 8909872.0, "guards": 1333, "fnb_pg": 6684.0, "fnb_pct": 17.5, "up_user_평일": 41153.0, "up_tot_평일": 22878.0, "vis_평일": 375, "up_user_휴일": 30674.0, "up_tot_휴일": 16520.0, "vis_휴일": 2605}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 1067, "users": 568, "vis_tot": 1067, "up_user": 25434.0, "up_tot": 13539.0, "fnb": 2339330.0, "guards": 499, "fnb_pg": 4688.0, "fnb_pct": 16.2, "up_user_평일": 20008.0, "up_tot_평일": 11480.0, "vis_평일": 61, "up_user_휴일": 25790.0, "up_tot_휴일": 13664.0, "vis_휴일": 1006}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 401, "users": 187, "vis_tot": 401, "up_user": 23788.0, "up_tot": 11093.0, "fnb": 876909.0, "guards": 214, "fnb_pg": 4098.0, "fnb_pct": 19.7, "up_user_평일": 23087.0, "up_tot_평일": 10455.0, "vis_평일": 53, "up_user_휴일": 23891.0, "up_tot_휴일": 11190.0, "vis_휴일": 348}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 4615, "users": 3146, "vis_tot": 4371, "up_user": 28905.0, "up_tot": 20805.0, "fnb": 9636954.0, "guards": 1225, "fnb_pg": 7867.0, "fnb_pct": 10.2, "up_user_평일": 27783.0, "up_tot_평일": 20719.0, "vis_평일": 354, "up_user_휴일": 29008.0, "up_tot_휴일": 20812.0, "vis_휴일": 4261}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 1277, "users": 672, "vis_tot": 1277, "up_user": 33533.0, "up_tot": 17646.0, "fnb": 4342635.0, "guards": 605, "fnb_pg": 7178.0, "fnb_pct": 19.0, "up_user_평일": 31764.0, "up_tot_평일": 17470.0, "vis_평일": 80, "up_user_휴일": 33656.0, "up_tot_휴일": 17658.0, "vis_휴일": 1197}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 4434, "users": 2391, "vis_tot": 4161, "up_user": 28693.0, "up_tot": 16488.0, "fnb": 5893455.0, "guards": 1770, "fnb_pg": 3330.0, "fnb_pct": 8.1, "up_user_평일": 26988.0, "up_tot_평일": 16849.0, "vis_평일": 417, "up_user_휴일": 28867.0, "up_tot_휴일": 16454.0, "vis_휴일": 4017}, {"c": "원주퍼니", "pk": "기타", "vis_raw": 3873, "users": 3873, "vis_tot": 3873, "up_user": 11569.0, "up_tot": 11569.0, "fnb": 0.0, "guards": 0, "fnb_pg": 0, "fnb_pct": 0.0, "up_user_평일": 10538.0, "up_tot_평일": 10538.0, "vis_평일": 591, "up_user_휴일": 11754.0, "up_tot_휴일": 11754.0, "vis_휴일": 3282}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 3634, "users": 2342, "vis_tot": 3619, "up_user": 28597.0, "up_tot": 18507.0, "fnb": 8255998.0, "guards": 1277, "fnb_pg": 6465.0, "fnb_pct": 12.3, "up_user_평일": 27153.0, "up_tot_평일": 18063.0, "vis_평일": 233, "up_user_휴일": 28700.0, "up_tot_휴일": 18537.0, "vis_휴일": 3401}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 3569, "users": 1870, "vis_tot": 3569, "up_user": 35629.0, "up_tot": 18668.0, "fnb": 10382365.0, "guards": 1699, "fnb_pg": 6111.0, "fnb_pct": 15.6, "up_user_평일": 34635.0, "up_tot_평일": 18726.0, "vis_평일": 455, "up_user_휴일": 35779.0, "up_tot_휴일": 18659.0, "vis_휴일": 3114}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 2680, "users": 1529, "vis_tot": 2394, "up_user": 28099.0, "up_tot": 17946.0, "fnb": 4478728.0, "guards": 865, "fnb_pg": 5178.0, "fnb_pct": 9.4, "up_user_평일": 24747.0, "up_tot_평일": 16697.0, "vis_평일": 264, "up_user_휴일": 28226.0, "up_tot_휴일": 17991.0, "vis_휴일": 2416}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 2752, "users": 1621, "vis_tot": 2644, "up_user": 32552.0, "up_tot": 19957.0, "fnb": 6692546.0, "guards": 1023, "fnb_pg": 6542.0, "fnb_pct": 12.3, "up_user_평일": 31373.0, "up_tot_평일": 19993.0, "vis_평일": 242, "up_user_휴일": 32654.0, "up_tot_휴일": 19954.0, "vis_휴일": 2510}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 952, "users": 474, "vis_tot": 952, "up_user": 26860.0, "up_tot": 13374.0, "fnb": 1103092.0, "guards": 478, "fnb_pg": 2308.0, "fnb_pct": 8.7, "up_user_평일": 25608.0, "up_tot_평일": 13231.0, "vis_평일": 60, "up_user_휴일": 26948.0, "up_tot_휴일": 13383.0, "vis_휴일": 892}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 2697, "users": 1647, "vis_tot": 2674, "up_user": 30498.0, "up_tot": 18785.0, "fnb": 6972091.0, "guards": 1027, "fnb_pg": 6789.0, "fnb_pct": 13.7, "up_user_평일": 31073.0, "up_tot_평일": 22621.0, "vis_평일": 250, "up_user_휴일": 30427.0, "up_tot_휴일": 18389.0, "vis_휴일": 2447}], "c26": [{"c": "거제", "pk": "트램폴린", "vis_raw": 2603, "users": 1676, "vis_tot": 2603, "up_user": 25877.0, "up_tot": 16662.0, "fnb": 4760729.0, "guards": 927, "fnb_pg": 5136.0, "fnb_pct": 11.0, "up_user_평일": 25715.0, "up_tot_평일": 16986.0, "vis_평일": 436, "up_user_휴일": 25911.0, "up_tot_휴일": 16596.0, "vis_휴일": 2167}, {"c": "광교", "pk": "더퍼스트", "vis_raw": 1411, "users": 721, "vis_tot": 1394, "up_user": 30138.0, "up_tot": 15588.0, "fnb": 3815090.0, "guards": 673, "fnb_pg": 5669.0, "fnb_pct": 17.3, "up_user_평일": 30679.0, "up_tot_평일": 16362.0, "vis_평일": 242, "up_user_휴일": 30030.0, "up_tot_휴일": 15439.0, "vis_휴일": 1169}, {"c": "광주", "pk": "트램폴린", "vis_raw": 1252, "users": 773, "vis_tot": 1191, "up_user": 27543.0, "up_tot": 17876.0, "fnb": 4676300.0, "guards": 418, "fnb_pg": 11187.0, "fnb_pct": 21.0, "up_user_평일": 31412.0, "up_tot_평일": 20695.0, "vis_평일": 146, "up_user_휴일": 27240.0, "up_tot_휴일": 17660.0, "vis_휴일": 1106}, {"c": "구미", "pk": "트램폴린", "vis_raw": 1480, "users": 866, "vis_tot": 1461, "up_user": 28193.0, "up_tot": 16711.0, "fnb": 5977366.0, "guards": 595, "fnb_pg": 10046.0, "fnb_pct": 24.2, "up_user_평일": 27060.0, "up_tot_평일": 15231.0, "vis_평일": 186, "up_user_휴일": 28331.0, "up_tot_휴일": 16902.0, "vis_휴일": 1294}, {"c": "남양주", "pk": "트램폴린", "vis_raw": 2913, "users": 1814, "vis_tot": 2913, "up_user": 26326.0, "up_tot": 16394.0, "fnb": 5148725.0, "guards": 1099, "fnb_pg": 4685.0, "fnb_pct": 10.8, "up_user_평일": 25352.0, "up_tot_평일": 15371.0, "vis_평일": 475, "up_user_휴일": 26509.0, "up_tot_휴일": 16593.0, "vis_휴일": 2438}, {"c": "덕은", "pk": "더퍼스트", "vis_raw": 1257, "users": 700, "vis_tot": 1257, "up_user": 24077.0, "up_tot": 13408.0, "fnb": 1219455.0, "guards": 557, "fnb_pg": 2189.0, "fnb_pct": 7.2, "up_user_평일": 19545.0, "up_tot_평일": 11365.0, "vis_평일": 227, "up_user_휴일": 25131.0, "up_tot_휴일": 13858.0, "vis_휴일": 1030}, {"c": "반포", "pk": "트램폴린", "vis_raw": 408, "users": 306, "vis_tot": 408, "up_user": 32243.0, "up_tot": 24182.0, "fnb": 2360511.0, "guards": 102, "fnb_pg": 23142.0, "fnb_pct": 22.1, "up_user_평일": 30733.0, "up_tot_평일": 25367.0, "vis_평일": 63, "up_user_휴일": 32552.0, "up_tot_휴일": 23966.0, "vis_휴일": 345}, {"c": "부산", "pk": "트램폴린", "vis_raw": 2268, "users": 1437, "vis_tot": 2187, "up_user": 30633.0, "up_tot": 20128.0, "fnb": 8993146.0, "guards": 750, "fnb_pg": 11991.0, "fnb_pct": 18.0, "up_user_평일": 31153.0, "up_tot_평일": 20806.0, "vis_평일": 358, "up_user_휴일": 30556.0, "up_tot_휴일": 20029.0, "vis_휴일": 1910}, {"c": "브릭앤아트", "pk": "기타", "vis_raw": 187, "users": 104, "vis_tot": 187, "up_user": 25265.0, "up_tot": 14051.0, "fnb": 29727.0, "guards": 83, "fnb_pg": 358.0, "fnb_pct": 1.1, "up_user_평일": 25813.0, "up_tot_평일": 14172.0, "vis_평일": 51, "up_user_휴일": 25063.0, "up_tot_휴일": 14006.0, "vis_휴일": 136}, {"c": "삼성", "pk": "트램폴린", "vis_raw": 1986, "users": 1648, "vis_tot": 1921, "up_user": 30353.0, "up_tot": 26039.0, "fnb": 10559008.0, "guards": 273, "fnb_pg": 38678.0, "fnb_pct": 18.7, "up_user_평일": 31556.0, "up_tot_평일": 26756.0, "vis_평일": 357, "up_user_휴일": 30125.0, "up_tot_휴일": 25902.0, "vis_휴일": 1629}, {"c": "샌디스아일랜드", "pk": "기타", "vis_raw": 471, "users": 224, "vis_tot": 471, "up_user": 22392.0, "up_tot": 10649.0, "fnb": 371319.0, "guards": 247, "fnb_pg": 1503.0, "fnb_pct": 7.4, "up_user_평일": 21473.0, "up_tot_평일": 10468.0, "vis_평일": 80, "up_user_휴일": 22586.0, "up_tot_휴일": 10686.0, "vis_휴일": 391}, {"c": "세종", "pk": "더퍼스트", "vis_raw": 2687, "users": 1423, "vis_tot": 2519, "up_user": 37418.0, "up_tot": 21138.0, "fnb": 9911546.0, "guards": 1096, "fnb_pg": 9043.0, "fnb_pct": 17.8, "up_user_평일": 35655.0, "up_tot_평일": 20548.0, "vis_평일": 636, "up_user_휴일": 37863.0, "up_tot_휴일": 21283.0, "vis_휴일": 2051}, {"c": "송파", "pk": "더퍼스트", "vis_raw": 1305, "users": 699, "vis_tot": 1276, "up_user": 35561.0, "up_tot": 19481.0, "fnb": 5197045.0, "guards": 577, "fnb_pg": 9007.0, "fnb_pct": 19.6, "up_user_평일": 28912.0, "up_tot_평일": 16341.0, "vis_평일": 259, "up_user_휴일": 37080.0, "up_tot_휴일": 20171.0, "vis_휴일": 1046}, {"c": "수원", "pk": "더퍼스트", "vis_raw": 1602, "users": 933, "vis_tot": 1602, "up_user": 29794.0, "up_tot": 17352.0, "fnb": 3866136.0, "guards": 669, "fnb_pg": 5779.0, "fnb_pct": 13.9, "up_user_평일": 27685.0, "up_tot_평일": 16306.0, "vis_평일": 236, "up_user_휴일": 30163.0, "up_tot_휴일": 17532.0, "vis_휴일": 1366}, {"c": "여수", "pk": "더퍼스트", "vis_raw": 1142, "users": 599, "vis_tot": 1110, "up_user": 31021.0, "up_tot": 16740.0, "fnb": 4335110.0, "guards": 511, "fnb_pg": 8484.0, "fnb_pct": 23.0, "up_user_평일": 25097.0, "up_tot_평일": 14640.0, "vis_평일": 260, "up_user_휴일": 32712.0, "up_tot_휴일": 17283.0, "vis_휴일": 882}, {"c": "연수", "pk": "더퍼스트", "vis_raw": 1081, "users": 569, "vis_tot": 1081, "up_user": 27477.0, "up_tot": 14463.0, "fnb": 2528272.0, "guards": 512, "fnb_pg": 4938.0, "fnb_pct": 16.2, "up_user_평일": 23510.0, "up_tot_평일": 13344.0, "vis_평일": 185, "up_user_휴일": 28374.0, "up_tot_휴일": 14694.0, "vis_휴일": 896}, {"c": "영종도", "pk": "더퍼스트", "vis_raw": 274, "users": 140, "vis_tot": 274, "up_user": 30093.0, "up_tot": 15376.0, "fnb": 592183.0, "guards": 134, "fnb_pg": 4419.0, "fnb_pct": 14.1, "up_user_평일": 26325.0, "up_tot_평일": 15043.0, "vis_평일": 35, "up_user_휴일": 30721.0, "up_tot_휴일": 15425.0, "vis_휴일": 239}, {"c": "영통", "pk": "슈퍼파크", "vis_raw": 3813, "users": 2682, "vis_tot": 3760, "up_user": 30792.0, "up_tot": 21964.0, "fnb": 12084636.0, "guards": 1078, "fnb_pg": 11210.0, "fnb_pct": 14.5, "up_user_평일": 29517.0, "up_tot_평일": 21284.0, "vis_평일": 727, "up_user_휴일": 31074.0, "up_tot_휴일": 22113.0, "vis_휴일": 3086}, {"c": "용인", "pk": "더퍼스트", "vis_raw": 957, "users": 531, "vis_tot": 944, "up_user": 36105.0, "up_tot": 20309.0, "fnb": 3756908.0, "guards": 413, "fnb_pg": 9097.0, "fnb_pct": 18.7, "up_user_평일": 33565.0, "up_tot_평일": 19452.0, "vis_평일": 189, "up_user_휴일": 36709.0, "up_tot_휴일": 20505.0, "vis_휴일": 768}, {"c": "원주", "pk": "슈퍼파크", "vis_raw": 4829, "users": 2759, "vis_tot": 4812, "up_user": 28226.0, "up_tot": 16184.0, "fnb": 6826818.0, "guards": 2053, "fnb_pg": 3325.0, "fnb_pct": 8.7, "up_user_평일": 28668.0, "up_tot_평일": 16714.0, "vis_평일": 777, "up_user_휴일": 28139.0, "up_tot_휴일": 16082.0, "vis_휴일": 4052}, {"c": "원주퍼니", "pk": "기타", "vis_raw": 3868, "users": 3868, "vis_tot": 3868, "up_user": 12521.0, "up_tot": 12521.0, "fnb": 0.0, "guards": 0, "fnb_pg": 0, "fnb_pct": 0.0, "up_user_평일": 12862.0, "up_tot_평일": 12862.0, "vis_평일": 930, "up_user_휴일": 12413.0, "up_tot_휴일": 12413.0, "vis_휴일": 2938}, {"c": "의왕", "pk": "슈퍼파크", "vis_raw": 4150, "users": 2600, "vis_tot": 4105, "up_user": 29360.0, "up_tot": 18596.0, "fnb": 9373728.0, "guards": 1505, "fnb_pg": 6228.0, "fnb_pct": 12.2, "up_user_평일": 29087.0, "up_tot_평일": 17888.0, "vis_평일": 787, "up_user_휴일": 29422.0, "up_tot_휴일": 18764.0, "vis_휴일": 3363}, {"c": "인스파이어", "pk": "더퍼스트", "vis_raw": 3657, "users": 1964, "vis_tot": 3641, "up_user": 35844.0, "up_tot": 19335.0, "fnb": 9884818.0, "guards": 1677, "fnb_pg": 5894.0, "fnb_pct": 14.0, "up_user_평일": 34812.0, "up_tot_평일": 19710.0, "vis_평일": 627, "up_user_휴일": 36071.0, "up_tot_휴일": 19256.0, "vis_휴일": 3030}, {"c": "일산", "pk": "더퍼스트", "vis_raw": 840, "users": 456, "vis_tot": 840, "up_user": 24868.0, "up_tot": 13500.0, "fnb": 1675955.0, "guards": 384, "fnb_pg": 4364.0, "fnb_pct": 14.8, "up_user_평일": 24296.0, "up_tot_평일": 13417.0, "vis_평일": 134, "up_user_휴일": 24978.0, "up_tot_휴일": 13515.0, "vis_휴일": 706}, {"c": "제주", "pk": "슈퍼파크", "vis_raw": 3009, "users": 1845, "vis_tot": 2932, "up_user": 29928.0, "up_tot": 18833.0, "fnb": 7750093.0, "guards": 1087, "fnb_pg": 7130.0, "fnb_pct": 13.7, "up_user_평일": 29938.0, "up_tot_평일": 19004.0, "vis_평일": 537, "up_user_휴일": 29927.0, "up_tot_휴일": 18801.0, "vis_휴일": 2472}, {"c": "천안", "pk": "슈퍼파크", "vis_raw": 2648, "users": 1507, "vis_tot": 2539, "up_user": 31143.0, "up_tot": 18485.0, "fnb": 3022091.0, "guards": 1032, "fnb_pg": 2928.0, "fnb_pct": 6.1, "up_user_평일": 29021.0, "up_tot_평일": 17878.0, "vis_평일": 513, "up_user_휴일": 31653.0, "up_tot_휴일": 18624.0, "vis_휴일": 2135}, {"c": "판교", "pk": "더퍼스트", "vis_raw": 843, "users": 408, "vis_tot": 843, "up_user": 29100.0, "up_tot": 14084.0, "fnb": 1811636.0, "guards": 435, "fnb_pg": 4165.0, "fnb_pct": 15.3, "up_user_평일": 32910.0, "up_tot_평일": 16213.0, "vis_평일": 136, "up_user_휴일": 28352.0, "up_tot_휴일": 13675.0, "vis_휴일": 707}, {"c": "하남", "pk": "슈퍼파크", "vis_raw": 2492, "users": 1527, "vis_tot": 2438, "up_user": 30329.0, "up_tot": 18996.0, "fnb": 7178184.0, "guards": 911, "fnb_pg": 7879.0, "fnb_pct": 14.7, "up_user_평일": 29635.0, "up_tot_평일": 18630.0, "vis_평일": 377, "up_user_휴일": 30457.0, "up_tot_휴일": 19063.0, "vis_휴일": 2115}]}}, "dow": {"apr": {"y25": {"월": 3121, "화": 3851, "수": 7804, "목": 3190, "금": 5019, "토": 36918, "일": 33134}, "y26": {"월": 3929, "화": 3668, "수": 4725, "목": 6659, "금": 6972, "토": 33351, "일": 30750}}, "may17": {"y25": {"월": 17457, "화": 10769, "수": 915, "목": 11654, "금": 5563, "토": 10744, "일": 9560}, "y26": {"월": 9966, "화": 14139, "수": 1193, "목": 961, "금": 9779, "토": 8284, "일": 13265}}, "may15": {"y25": {"월": 17457, "화": 0, "수": 0, "목": 11654, "금": 5563, "토": 10744, "일": 9560}, "y26": {"월": 9966, "화": 14139, "수": 0, "목": 0, "금": 9779, "토": 8284, "일": 13265}}}, "rv": [{"c": "거제", "pk": "트램폴린", "rv25": 4.89, "rv26": 4.97, "vis25": 3315, "vis26": 2596, "rv_diff": 0.08}, {"c": "광교", "pk": "더퍼스트", "rv25": 0, "rv26": 9.89, "vis25": 0, "vis26": 2163, "rv_diff": 9.89}, {"c": "광주", "pk": "트램폴린", "rv25": 4.32, "rv26": 5.33, "vis25": 1714, "vis26": 1370, "rv_diff": 1.01}, {"c": "구미", "pk": "트램폴린", "rv25": 10.46, "rv26": 9.49, "vis25": 2294, "vis26": 1929, "rv_diff": -0.97}, {"c": "남양주", "pk": "트램폴린", "rv25": 5.53, "rv26": 5.47, "vis25": 6495, "vis26": 4424, "rv_diff": -0.06}, {"c": "덕은", "pk": "더퍼스트", "rv25": 0, "rv26": 1.96, "vis25": 0, "vis26": 51, "rv_diff": 1.96}, {"c": "동대구", "pk": "트램폴린", "rv25": 4.34, "rv26": 3.56, "vis25": 4052, "vis26": 3092, "rv_diff": -0.78}, {"c": "반포", "pk": "트램폴린", "rv25": 5.57, "rv26": 5.75, "vis25": 1400, "vis26": 939, "rv_diff": 0.18}, {"c": "부산", "pk": "트램폴린", "rv25": 7.28, "rv26": 8.58, "vis25": 2691, "vis26": 3043, "rv_diff": 1.3}, {"c": "브릭앤아트", "pk": "기타", "rv25": 2.54, "rv26": 5.85, "vis25": 197, "vis26": 188, "rv_diff": 3.31}, {"c": "삼성", "pk": "트램폴린", "rv25": 4.99, "rv26": 3.46, "vis25": 3406, "vis26": 3036, "rv_diff": -1.53}, {"c": "샌디스아일랜드", "pk": "기타", "rv25": 1.95, "rv26": 4.47, "vis25": 874, "vis26": 604, "rv_diff": 2.52}, {"c": "세종", "pk": "더퍼스트", "rv25": 5.57, "rv26": 3.7, "vis25": 7888, "vis26": 2457, "rv_diff": -1.87}, {"c": "송파", "pk": "더퍼스트", "rv25": 5.43, "rv26": 5.18, "vis25": 2652, "vis26": 1855, "rv_diff": -0.25}, {"c": "수원", "pk": "더퍼스트", "rv25": 7.43, "rv26": 5.68, "vis25": 2868, "vis26": 2044, "rv_diff": -1.75}, {"c": "여수", "pk": "더퍼스트", "rv25": 0.0, "rv26": 9.74, "vis25": 200, "vis26": 1293, "rv_diff": 9.74}, {"c": "연수", "pk": "더퍼스트", "rv25": 11.49, "rv26": 11.29, "vis25": 1593, "vis26": 1453, "rv_diff": -0.2}, {"c": "영종도", "pk": "더퍼스트", "rv25": 16.29, "rv26": 7.11, "vis25": 577, "vis26": 422, "rv_diff": -9.18}, {"c": "영통", "pk": "슈퍼파크", "rv25": 2.08, "rv26": 2.24, "vis25": 5618, "vis26": 3437, "rv_diff": 0.16}, {"c": "용인", "pk": "더퍼스트", "rv25": 7.4, "rv26": 6.95, "vis25": 2663, "vis26": 1439, "rv_diff": -0.45}, {"c": "원주", "pk": "슈퍼파크", "rv25": 3.32, "rv26": 3.72, "vis25": 3767, "vis26": 4537, "rv_diff": 0.4}, {"c": "의왕", "pk": "슈퍼파크", "rv25": 4.52, "rv26": 5.07, "vis25": 6265, "vis26": 4810, "rv_diff": 0.55}, {"c": "인스파이어", "pk": "더퍼스트", "rv25": 3.16, "rv26": 3.62, "vis25": 4183, "vis26": 3537, "rv_diff": 0.46}, {"c": "일산", "pk": "더퍼스트", "rv25": 0, "rv26": 10.9, "vis25": 0, "vis26": 1468, "rv_diff": 10.9}, {"c": "제주", "pk": "슈퍼파크", "rv25": 4.87, "rv26": 6.08, "vis25": 3083, "vis26": 3486, "rv_diff": 1.21}, {"c": "천안", "pk": "슈퍼파크", "rv25": 3.36, "rv26": 3.3, "vis25": 2973, "vis26": 2397, "rv_diff": -0.06}, {"c": "하남", "pk": "슈퍼파크", "rv25": 3.0, "rv26": 2.59, "vis25": 3639, "vis26": 2436, "rv_diff": -0.41}], "stay": {"apr25_전체": {"전체": 130.0, "반포": 138.0, "부산": 124.0, "삼성": 129.0, "광주": 171.0, "영통": 131.0, "제주": 129.0, "하남": 135.0, "천안": 138.0, "거제": 127.0, "브릭앤아트": 124.0, "샌디스아일랜드": 87.0, "원주": 120.0, "인스파이어": 126.0, "동대구": 125.0, "구미": 133.0, "남양주": 111.0, "의왕": 123.0, "연수": 121.0, "수원": 126.0, "영종도": 117.0, "용인": 140.0, "송파": 136.0, "세종": 153.0, "여수": 138.0}, "apr25_평일": {"전체": 124.0, "반포": 95.0, "부산": 112.0, "삼성": 118.0, "광주": 125.0, "영통": 121.0, "제주": 127.0, "하남": 148.0, "천안": 135.0, "거제": 130.0, "브릭앤아트": 96.0, "샌디스아일랜드": 83.0, "원주": 122.0, "인스파이어": 122.0, "동대구": 124.0, "구미": 124.0, "남양주": 108.0, "의왕": 119.0, "연수": 110.0, "수원": 119.0, "영종도": 87.0, "용인": 124.0, "송파": 128.0, "세종": 166.0, "여수": 138.0}, "apr25_휴일": {"전체": 132.0, "반포": 151.0, "부산": 127.0, "삼성": 135.0, "광주": 177.0, "영통": 134.0, "제주": 129.0, "하남": 133.0, "천안": 138.0, "거제": 126.0, "브릭앤아트": 142.0, "샌디스아일랜드": 89.0, "원주": 120.0, "인스파이어": 128.0, "동대구": 125.0, "구미": 135.0, "남양주": 112.0, "의왕": 124.0, "연수": 127.0, "수원": 128.0, "영종도": 128.0, "용인": 143.0, "송파": 137.0, "세종": 148.0}, "apr26_전체": {"전체": 138.0, "반포": 147.0, "부산": 140.0, "삼성": 145.0, "광주": 146.0, "영통": 147.0, "제주": 140.0, "하남": 156.0, "천안": 152.0, "거제": 125.0, "브릭앤아트": 109.0, "샌디스아일랜드": 86.0, "원주": 125.0, "인스파이어": 131.0, "동대구": 153.0, "구미": 151.0, "남양주": 121.0, "의왕": 137.0, "연수": 138.0, "수원": 137.0, "일산": 128.0, "광교": 142.0, "영종도": 127.0, "용인": 151.0, "송파": 148.0, "세종": 161.0, "여수": 141.0, "덕은": 128.0}, "apr26_평일": {"전체": 128.0, "반포": 130.0, "부산": 126.0, "삼성": 125.0, "광주": 124.0, "영통": 136.0, "제주": 141.0, "하남": 152.0, "천안": 149.0, "거제": 119.0, "브릭앤아트": 112.0, "샌디스아일랜드": 79.0, "원주": 124.0, "인스파이어": 130.0, "동대구": 172.0, "구미": 137.0, "남양주": 110.0, "의왕": 127.0, "연수": 127.0, "수원": 124.0, "일산": 121.0, "광교": 139.0, "영종도": 105.0, "용인": 127.0, "송파": 127.0, "세종": 154.0, "여수": 130.0, "덕은": 128.0}, "apr26_휴일": {"전체": 142.0, "반포": 151.0, "부산": 143.0, "삼성": 154.0, "광주": 150.0, "영통": 150.0, "제주": 140.0, "하남": 156.0, "천안": 153.0, "거제": 127.0, "브릭앤아트": 107.0, "샌디스아일랜드": 90.0, "원주": 125.0, "인스파이어": 132.0, "동대구": 149.0, "구미": 154.0, "남양주": 125.0, "의왕": 140.0, "연수": 145.0, "수원": 140.0, "일산": 133.0, "광교": 143.0, "영종도": 137.0, "용인": 157.0, "송파": 153.0, "세종": 162.0, "여수": 146.0}, "may25_전체": {"전체": 132.0, "반포": 146.0, "부산": 129.0, "삼성": 123.0, "광주": 138.0, "영통": 140.0, "제주": 131.0, "하남": 135.0, "천안": 136.0, "거제": 131.0, "브릭앤아트": 89.0, "샌디스아일랜드": 88.0, "원주": 119.0, "인스파이어": 133.0, "동대구": 126.0, "구미": 135.0, "남양주": 116.0, "의왕": 126.0, "연수": 125.0, "수원": 128.0, "영종도": 120.0, "용인": 135.0, "송파": 142.0, "세종": 162.0, "여수": 138.0}, "may25_평일": {"전체": 139.0, "반포": 125.0, "부산": 120.0, "삼성": 137.0, "광주": 168.0, "영통": 126.0, "제주": 140.0, "하남": 156.0, "천안": 130.0, "거제": 130.0, "브릭앤아트": 87.0, "샌디스아일랜드": 78.0, "원주": 115.0, "인스파이어": 132.0, "동대구": 137.0, "구미": 131.0, "남양주": 114.0, "의왕": 136.0, "연수": 128.0, "수원": 129.0, "영종도": 117.0, "용인": 165.0, "송파": 152.0, "세종": 194.0, "여수": 177.0}, "may25_휴일": {"전체": 132.0, "반포": 149.0, "부산": 130.0, "삼성": 120.0, "광주": 137.0, "영통": 141.0, "제주": 131.0, "하남": 133.0, "천안": 137.0, "거제": 131.0, "브릭앤아트": 89.0, "샌디스아일랜드": 90.0, "원주": 120.0, "인스파이어": 134.0, "동대구": 126.0, "구미": 135.0, "남양주": 116.0, "의왕": 125.0, "연수": 125.0, "수원": 128.0, "영종도": 120.0, "용인": 133.0, "송파": 141.0, "세종": 158.0, "여수": 132.0}, "may26_전체": {"전체": 131.0, "반포": 134.0, "부산": 128.0, "삼성": 135.0, "광주": 138.0, "영통": 145.0, "제주": 128.0, "하남": 133.0, "천안": 129.0, "거제": 133.0, "브릭앤아트": 126.0, "샌디스아일랜드": 87.0, "원주": 120.0, "인스파이어": 125.0, "동대구": 134.0, "구미": 133.0, "남양주": 113.0, "의왕": 128.0, "연수": 134.0, "수원": 128.0, "일산": 117.0, "광교": 137.0, "영종도": 120.0, "용인": 137.0, "송파": 133.0, "세종": 150.0, "여수": 148.0, "덕은": 137.0}, "may26_평일": {"전체": 130.0, "반포": 142.0, "부산": 121.0, "삼성": 139.0, "광주": 129.0, "영통": 155.0, "제주": 126.0, "하남": 132.0, "천안": 129.0, "거제": 123.0, "브릭앤아트": 118.0, "샌디스아일랜드": 86.0, "원주": 117.0, "인스파이어": 118.0, "동대구": 140.0, "구미": 120.0, "남양주": 118.0, "의왕": 123.0, "연수": 134.0, "수원": 132.0, "일산": 109.0, "광교": 141.0, "영종도": 133.0, "용인": 136.0, "송파": 129.0, "세종": 162.0, "여수": 170.0, "덕은": 127.0}, "may26_휴일": {"전체": 131.0, "반포": 132.0, "부산": 129.0, "삼성": 134.0, "광주": 138.0, "영통": 142.0, "제주": 128.0, "하남": 134.0, "천안": 129.0, "거제": 135.0, "브릭앤아트": 131.0, "샌디스아일랜드": 88.0, "원주": 120.0, "인스파이어": 127.0, "동대구": 133.0, "구미": 135.0, "남양주": 112.0, "의왕": 129.0, "연수": 134.0, "수원": 127.0, "일산": 119.0, "광교": 136.0, "영종도": 117.0, "용인": 138.0, "송파": 134.0, "세종": 147.0, "여수": 142.0, "덕은": 140.0}}, "kids": [{"c": "거제", "pk": "트램폴린", "t25": 2134, "t26": 2157, "td": 23, "n25": 1398, "n25p": 65.5, "n26": 1565, "n26p": 72.6, "r25": 736, "r25p": 34.5, "r26": 592, "r26p": 27.4}, {"c": "광교", "pk": "더퍼스트", "t25": 0, "t26": 1053, "td": 1053, "n25": 0, "n25p": 0.0, "n26": 517, "n26p": 49.1, "r25": 0, "r25p": 0.0, "r26": 536, "r26p": 50.9}, {"c": "광주", "pk": "트램폴린", "t25": 1048, "t26": 972, "td": -76, "n25": 616, "n25p": 58.8, "n26": 635, "n26p": 65.3, "r25": 432, "r25p": 41.2, "r26": 337, "r26p": 34.7}, {"c": "구미", "pk": "트램폴린", "t25": 1056, "t26": 1143, "td": 87, "n25": 329, "n25p": 31.2, "n26": 490, "n26p": 42.9, "r25": 727, "r25p": 68.8, "r26": 653, "r26p": 57.1}, {"c": "남양주", "pk": "트램폴린", "t25": 2962, "t26": 2623, "td": -339, "n25": 1479, "n25p": 49.9, "n26": 1403, "n26p": 53.5, "r25": 1483, "r25p": 50.1, "r26": 1220, "r26p": 46.5}, {"c": "덕은", "pk": "더퍼스트", "t25": 0, "t26": 949, "td": 949, "n25": 0, "n25p": 0.0, "n26": 942, "n26p": 99.3, "r25": 0, "r25p": 0.0, "r26": 7, "r26p": 0.7}, {"c": "동대구", "pk": "트램폴린", "t25": 2149, "t26": 2276, "td": 127, "n25": 1247, "n25p": 58.0, "n26": 1430, "n26p": 62.8, "r25": 902, "r25p": 42.0, "r26": 846, "r26p": 37.2}, {"c": "반포", "pk": "트램폴린", "t25": 427, "t26": 347, "td": -80, "n25": 217, "n25p": 50.8, "n26": 220, "n26p": 63.4, "r25": 210, "r25p": 49.2, "r26": 127, "r26p": 36.6}, {"c": "부산", "pk": "트램폴린", "t25": 1489, "t26": 1753, "td": 264, "n25": 693, "n25p": 46.5, "n26": 833, "n26p": 47.5, "r25": 796, "r25p": 53.5, "r26": 920, "r26p": 52.5}, {"c": "브릭앤아트", "pk": "기타", "t25": 127, "t26": 147, "td": 20, "n25": 98, "n25p": 77.2, "n26": 114, "n26p": 77.6, "r25": 29, "r25p": 22.8, "r26": 33, "r26p": 22.4}, {"c": "삼성", "pk": "트램폴린", "t25": 1457, "t26": 1410, "td": -47, "n25": 917, "n25p": 62.9, "n26": 967, "n26p": 68.6, "r25": 540, "r25p": 37.1, "r26": 443, "r26p": 31.4}, {"c": "샌디스아일랜드", "pk": "기타", "t25": 411, "t26": 323, "td": -88, "n25": 358, "n25p": 87.1, "n26": 281, "n26p": 87.0, "r25": 53, "r25p": 12.9, "r26": 42, "r26p": 13.0}, {"c": "송파", "pk": "더퍼스트", "t25": 1164, "t26": 1016, "td": -148, "n25": 623, "n25p": 53.5, "n26": 558, "n26p": 54.9, "r25": 541, "r25p": 46.5, "r26": 458, "r26p": 45.1}, {"c": "수원", "pk": "더퍼스트", "t25": 1296, "t26": 1307, "td": 11, "n25": 667, "n25p": 51.5, "n26": 700, "n26p": 53.6, "r25": 629, "r25p": 48.5, "r26": 607, "r26p": 46.4}, {"c": "연수", "pk": "더퍼스트", "t25": 842, "t26": 911, "td": 69, "n25": 323, "n25p": 38.4, "n26": 372, "n26p": 40.8, "r25": 519, "r25p": 61.6, "r26": 539, "r26p": 59.2}, {"c": "영종도", "pk": "더퍼스트", "t25": 283, "t26": 205, "td": -78, "n25": 122, "n25p": 43.1, "n26": 83, "n26p": 40.5, "r25": 161, "r25p": 56.9, "r26": 122, "r26p": 59.5}, {"c": "용인", "pk": "더퍼스트", "t25": 1157, "t26": 796, "td": -361, "n25": 708, "n25p": 61.2, "n26": 417, "n26p": 52.4, "r25": 449, "r25p": 38.8, "r26": 379, "r26p": 47.6}, {"c": "원주", "pk": "슈퍼파크", "t25": 3599, "t26": 3934, "td": 335, "n25": 2293, "n25p": 63.7, "n26": 3029, "n26p": 77.0, "r25": 1306, "r25p": 36.3, "r26": 905, "r26p": 23.0}, {"c": "의왕", "pk": "슈퍼파크", "t25": 3478, "t26": 3504, "td": 26, "n25": 2041, "n25p": 58.7, "n26": 2058, "n26p": 58.7, "r25": 1437, "r25p": 41.3, "r26": 1446, "r26p": 41.3}, {"c": "인스파이어", "pk": "더퍼스트", "t25": 2651, "t26": 2240, "td": -411, "n25": 2117, "n25p": 79.9, "n26": 1626, "n26p": 72.6, "r25": 534, "r25p": 20.1, "r26": 614, "r26p": 27.4}, {"c": "일산", "pk": "더퍼스트", "t25": 0, "t26": 681, "td": 681, "n25": 0, "n25p": 0.0, "n26": 344, "n26p": 50.5, "r25": 0, "r25p": 0.0, "r26": 337, "r26p": 49.5}, {"c": "제주", "pk": "슈퍼파크", "t25": 2126, "t26": 2289, "td": 163, "n25": 995, "n25p": 46.8, "n26": 1119, "n26p": 48.9, "r25": 1131, "r25p": 53.2, "r26": 1170, "r26p": 51.1}, {"c": "천안", "pk": "슈퍼파크", "t25": 2127, "t26": 1962, "td": -165, "n25": 1360, "n25p": 63.9, "n26": 1353, "n26p": 69.0, "r25": 767, "r25p": 36.1, "r26": 609, "r26p": 31.0}, {"c": "하남", "pk": "슈퍼파크", "t25": 2287, "t26": 2047, "td": -240, "n25": 1669, "n25p": 73.0, "n26": 1518, "n26p": 74.2, "r25": 618, "r25p": 27.0, "r26": 529, "r26p": 25.8}, {"c": "세종", "pk": "더퍼스트", "t25": 3070, "t26": 1856, "td": -1214, "n25": 2818, "n25p": 91.8, "n26": 1094, "n26p": 58.9, "r25": 252, "r25p": 8.2, "r26": 762, "r26p": 41.1}, {"c": "여수", "pk": "더퍼스트", "t25": 2300, "t26": 777, "td": -1523, "n25": 2276, "n25p": 99.0, "n26": 345, "n26p": 44.4, "r25": 24, "r25p": 1.0, "r26": 432, "r26p": 55.6}, {"c": "영통", "pk": "슈퍼파크", "t25": 4155, "t26": 3326, "td": -829, "n25": 3257, "n25p": 78.4, "n26": 2717, "n26p": 81.7, "r25": 898, "r25p": 21.6, "r26": 609, "r26p": 18.3}], "PD": {"슈퍼파크": ["영통", "원주", "제주", "의왕", "하남", "천안"], "더퍼스트": ["연수", "용인", "수원", "영종도", "송파", "판교", "인스파이어", "세종", "여수", "일산", "광교", "덕은"], "트램폴린": ["반포", "동대구", "거제", "부산", "삼성", "구미", "광주", "남양주"], "기타": ["원주퍼니", "브릭앤아트", "샌디스아일랜드"]}};
+const PD=DATA.PD;
+const PARKS_ALL=['슈퍼파크','더퍼스트','트램폴린','기타'];
+const PCLS={'슈퍼파크':'sp','더퍼스트':'fp','트램폴린':'tr','기타':'et'};
+const PCOL={'슈퍼파크':'#5b8ef8','더퍼스트':'#9b7ef8','트램폴린':'#2ecc9a','기타':'#f97c3c'};
+const PLBL={'apr':'4월','may17':'5월 1~7일','may15':'5월 연휴(1~5일)'};
+
+// ══ 상태 ══
+const S={park:'all',period:'apr',tab:'summary'};
+const CH={};
+
+// ══ 포맷 ══
+const f  =(n,d=0)=>n==null||isNaN(n)?'-':n.toLocaleString('ko-KR',{maximumFractionDigits:d});
+const pct=(n,d=1)=>n==null||isNaN(n)?'-':(n>=0?'+':'')+n.toFixed(d)+'%';
+const wi =n=>n>0?'up':n<0?'dn':'flat';
+const chgB=(n,unit='%',d=1)=>{
+  if(n==null||isNaN(n)||!isFinite(n)) return '<span class="bfl">-</span>';
+  const cls=n>0.3?'bup':n<-0.3?'bdn':'bfl';
+  return `<span class="${cls}">${n>=0?'+':''}${n.toFixed(d)}${unit}</span>`;
+};
+
+// ══ 필터 ══
+function setF(type,val,btn){
+  S[type]=val;
+  document.querySelectorAll(`#fp-${type} .fb`).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render(S.tab);
+}
+function goTab(t){
+  S.tab=t;
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('tab-'+t).classList.add('on');
+  document.querySelector(`.tab[onclick="goTab('${t}')"]`).classList.add('on');
+  render(t);
+}
+function render(t){({summary:rSum,visitors:rVis,unitprice:rUp,fnb:rFnb,stay:rStay,kids:rKids,insight:rIns})[t]?.();}
+
+// ══ 핵심: 파크 필터 반영한 데이터 접근 ══
+// Hero에 보여줄 집계: S.park='all' 이면 '전체', 아니면 해당 파크만
+function curP25(){ return DATA.bp[S.period].p25[S.park==='all'?'전체':S.park]||{}; }
+function curP26(){ return DATA.bp[S.period].p26[S.park==='all'?'전체':S.park]||{}; }
+// 차트용 파크 목록
+function pks(){ return S.park==='all'?PARKS_ALL:[S.park]; }
+// 센터 목록 (파크 필터)
+function c25(){ return (DATA.bp[S.period].c25||[]).filter(r=>S.park==='all'||r.pk===S.park); }
+function c26(){ return (DATA.bp[S.period].c26||[]).filter(r=>S.park==='all'||r.pk===S.park); }
+// 파크별 집계 접근
+function p25(pk){ return DATA.bp[S.period].p25[pk]||{}; }
+function p26(pk){ return DATA.bp[S.period].p26[pk]||{}; }
+
+// ══ 차트 공통 ══
+function dc(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function co(legend=false,horiz=false){
+  const s=horiz
+    ?{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',font:{size:10}}},
+      y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}
+    :{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:40}},
+      y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}}};
+  return{responsive:true,maintainAspectRatio:true,
+    plugins:{legend:{display:legend,labels:{color:'#6b7799',font:{size:11},boxWidth:11}},
+      tooltip:{backgroundColor:'#1b2035',titleColor:'#dde3f5',bodyColor:'#8b94b8',borderColor:'#232840',borderWidth:1,padding:9}},
+    scales:s};
+}
+function mk(id,cfg){dc(id);const el=document.getElementById(id);if(!el)return;CH[id]=new Chart(el,cfg);}
+const C25='rgba(91,142,248,.82)',C26='rgba(46,204,154,.82)';
+
+// ══════════════════════════════════
+// 종합요약
+// ══════════════════════════════════
+function rSum(){
+  const el=document.getElementById('tab-summary');
+  const qt=curP26(), pt=curP25();
+  const vd=pt.vis_raw&&qt.vis_raw?(qt.vis_raw-pt.vis_raw)/pt.vis_raw*100:null;
+  const ud=pt.up_user&&qt.up_user?(qt.up_user-pt.up_user)/pt.up_user*100:null;
+  const td=pt.up_tot&&qt.up_tot?(qt.up_tot-pt.up_tot)/pt.up_tot*100:null;
+  const fd=pt.fnb&&qt.fnb?(qt.fnb-pt.fnb)/pt.fnb*100:null;
+  const pk_label=S.park==='all'?'전 파크':S.park;
+
+  el.innerHTML=`
+  <div class="hero">
+    <div class="hero-t">${PLBL[S.period]} 종합 분석 — ${pk_label}</div>
+    <div class="hero-s">기준: 2026.05.08 | 전년 동기 대비 | 안양·월계 폐점 제외 | 기타브랜드(원주퍼니·브릭앤아트·샌디스) 포함</div>
+    <div class="krow">
+      <div><div class="kv-lbl">26년 총방문자</div><div class="kv-val">${f(qt.vis_raw)}</div><div class="kv-chg ${wi(vd)}">${vd!=null?pct(vd):'-'} vs 25년</div></div>
+      <div><div class="kv-lbl">F&B 총매출 (26)</div><div class="kv-val">${qt.fnb?f(Math.round(qt.fnb/1e6))+'M':'-'}</div><div class="kv-chg ${wi(fd)}">${fd!=null?pct(fd):'-'} vs 25년</div></div>
+    </div>
+  </div>
+  <!-- 객단가 4분할 비교 카드 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div class="card" style="border-color:rgba(91,142,248,.4)">
+      <div style="padding:10px 12px 6px;border-bottom:1px solid var(--bdr);font-size:11px;font-weight:700;color:var(--bl)">🎡 원주퍼니 포함</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+        <div style="padding:10px 12px;border-right:1px solid var(--bdr)">
+          <div class="kv-lbl">이용자 객단가 (26)</div>
+          <div class="kv-val" style="font-size:17px">${f(qt.up_user)}</div>
+          <div class="kv-chg ${wi(ud)}">${ud!=null?pct(ud):'-'} vs 25년(${f(pt.up_user)})</div>
+        </div>
+        <div style="padding:10px 12px">
+          <div class="kv-lbl">총방문자 객단가 (26)</div>
+          <div class="kv-val" style="font-size:17px">${f(qt.up_tot)}</div>
+          <div class="kv-chg ${wi(td)}">${td!=null?pct(td):'-'} vs 25년(${f(pt.up_tot)})</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(46,204,154,.4)">
+      <div style="padding:10px 12px 6px;border-bottom:1px solid var(--bdr);font-size:11px;font-weight:700;color:var(--gr)">✅ 원주퍼니 제외</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+        ${(()=>{
+          const qno=DATA.bp[S.period].p26['전체_퍼니제외']||{};
+          const pno=DATA.bp[S.period].p25['전체_퍼니제외']||{};
+          const ud2=pno.up_user?(qno.up_user-pno.up_user)/pno.up_user*100:null;
+          const td2=pno.up_tot?(qno.up_tot-pno.up_tot)/pno.up_tot*100:null;
+          return `<div style="padding:10px 12px;border-right:1px solid var(--bdr)">
+            <div class="kv-lbl">이용자 객단가 (26)</div>
+            <div class="kv-val" style="font-size:17px">${f(qno.up_user)}</div>
+            <div class="kv-chg ${wi(ud2)}">${ud2!=null?pct(ud2):'-'} vs 25년(${f(pno.up_user)})</div>
+          </div>
+          <div style="padding:10px 12px">
+            <div class="kv-lbl">총방문자 객단가 (26)</div>
+            <div class="kv-val" style="font-size:17px">${f(qno.up_tot)}</div>
+            <div class="kv-chg ${wi(td2)}">${td2!=null?pct(td2):'-'} vs 25년(${f(pno.up_tot)})</div>
+          </div>`;
+        })()}
+      </div>
+    </div>
+  </div>
+  <!-- 파크별 객단가 비교 테이블 -->
+  <div class="card" style="margin-bottom:14px">
+    <div style="padding:9px 12px;border-bottom:1px solid var(--bdr);font-size:12px;font-weight:700">파크별 객단가 비교 — ${PLBL[S.period]}</div>
+    <div style="overflow-x:auto">
+      <table style="font-size:11px">
+        <thead><tr>
+          <th style="text-align:left">파크</th>
+          <th>이용자UP 25</th><th>이용자UP 26</th><th>이용자UP 증감</th>
+          <th>총방문자UP 25</th><th>총방문자UP 26</th><th>총방문자UP 증감</th>
+        </tr></thead>
+        <tbody>
+          ${['슈퍼파크','더퍼스트','트램폴린','기타','전체'].map(pk=>{
+            const a=p25(pk), b=p26(pk);
+            const ud2=a.up_user?(b.up_user-a.up_user)/a.up_user*100:null;
+            const td2=a.up_tot?(b.up_tot-a.up_tot)/a.up_tot*100:null;
+            const isTot=pk==='전체';
+            const style=isTot?'font-weight:700;border-top:1px solid var(--bdr)':'';
+            return `<tr style="${style}">
+              <td style="text-align:left;font-family:'Noto Sans KR',sans-serif">${isTot?'<strong>전체(퍼니포함)</strong>':pk==='기타'?'🎡 기타(원주퍼니등)':pk}</td>
+              <td>${f(a.up_user)}</td><td>${f(b.up_user)}</td><td>${ud2!=null?chgB(ud2,'%'):'-'}</td>
+              <td>${f(a.up_tot)}</td><td>${f(b.up_tot)}</td><td>${td2!=null?chgB(td2,'%'):'-'}</td>
+            </tr>`;
+          }).join('')}
+          ${(()=>{
+            const qno=DATA.bp[S.period].p26['전체_퍼니제외']||{};
+            const pno=DATA.bp[S.period].p25['전체_퍼니제외']||{};
+            const ud2=pno.up_user?(qno.up_user-pno.up_user)/pno.up_user*100:null;
+            const td2=pno.up_tot?(qno.up_tot-pno.up_tot)/pno.up_tot*100:null;
+            return `<tr style="font-weight:700;background:rgba(46,204,154,.05)">
+              <td style="text-align:left;font-family:'Noto Sans KR',sans-serif;color:var(--gr)">✅ 전체(퍼니제외)</td>
+              <td>${f(pno.up_user)}</td><td>${f(qno.up_user)}</td><td>${ud2!=null?chgB(ud2,'%'):'-'}</td>
+              <td>${f(pno.up_tot)}</td><td>${f(qno.up_tot)}</td><td>${td2!=null?chgB(td2,'%'):'-'}</td>
+            </tr>`;
+          })()}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note">
+    <strong>객단가 기준</strong> ·
+    이용자 객단가 = (소계−단체−파티매출) ÷ 이용자(현장+온라인, 단체인원 제외) ·
+    총방문자 객단가 = (소계−단체−파티매출) ÷ (현장+온라인+보호자+보호자온라인, 단체인원 제외)
+    ${(S.park==='all'||S.park==='슈퍼파크')?` · ⚠️ 원주퍼니(야외 UP 11,282원) 포함 시 슈퍼파크 객단가 희석됨`:''}
+  </div>
+  <div class="irow" id="s-ins"></div>
+  <div class="sh"><span class="sh-t">파크별 핵심지표</span><span class="sh-s">25년 vs 26년</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">파크별 총방문자</div></div><div class="cb cw"><canvas id="c-s-vis"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">파크별 이용자 객단가</div><div class="chd-n">단체·파티매출 제외 / 현장+온라인 이용자 기준</div></div><div class="cb cw"><canvas id="c-s-up"></canvas></div></div>
+  </div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">파크별 총방문자 객단가</div><div class="chd-n">단체·파티매출 제외 / 현장+온라인+보호자+보호자온라인 기준</div></div><div class="cb cw"><canvas id="c-s-uptot"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">센터별 방문자 증감률</div></div><div class="cb cw-l"><canvas id="c-s-chg"></canvas></div></div>
+  </div>`;
+
+  const PKS=pks();
+  mk('c-s-vis',{type:'bar',data:{labels:PKS,datasets:[
+    {label:'25년',data:PKS.map(p=>p25(p).vis_raw||0),backgroundColor:C25,borderRadius:4},
+    {label:'26년',data:PKS.map(p=>p26(p).vis_raw||0),backgroundColor:C26,borderRadius:4}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)}}}}});
+  mk('c-s-up',{type:'bar',data:{labels:PKS,datasets:[
+    {label:'25년',data:PKS.map(p=>p25(p).up_user||0),backgroundColor:C25,borderRadius:4},
+    {label:'26년',data:PKS.map(p=>p26(p).up_user||0),backgroundColor:C26,borderRadius:4}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)},min:8000}}}});
+  mk('c-s-uptot',{type:'bar',data:{labels:PKS,datasets:[
+    {label:'25년',data:PKS.map(p=>p25(p).up_tot||0),backgroundColor:'rgba(91,142,248,.5)',borderRadius:4},
+    {label:'26년',data:PKS.map(p=>p26(p).up_tot||0),backgroundColor:'rgba(46,204,154,.6)',borderRadius:4}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)},min:8000}}}});
+
+  const c25m={}; c25().forEach(r=>c25m[r.c]=r);
+  const chg=c26().map(r=>{const a=c25m[r.c];return a&&a.vis_raw>0?{c:r.c,d:(r.vis_raw-a.vis_raw)/a.vis_raw*100,pk:r.pk}:null;}).filter(Boolean).sort((a,b)=>a.d-b.d);
+  mk('c-s-chg',{type:'bar',data:{labels:chg.map(r=>r.c),datasets:[{
+    label:'방문자 증감률(%)',data:chg.map(r=>+r.d.toFixed(1)),
+    backgroundColor:chg.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  document.getElementById('s-ins').innerHTML=`
+    <div class="ins al"><div class="ins-ico">📉</div><div class="ins-t">방문자 변화 (${PLBL[S.period]}, ${pk_label})</div><div class="ins-b"><strong>${f(pt.vis_raw)}명 → ${f(qt.vis_raw)}명 (${vd!=null?pct(vd):'-'})</strong>. 세종·용인·반포·판교 낙폭 큼. 부산·제주·원주·동대구 증가.</div></div>
+    <div class="ins ${ud>=0?'gd':'al'}"><div class="ins-ico">💰</div><div class="ins-t">이용자 객단가 (현장+온라인)</div><div class="ins-b"><strong>${f(pt.up_user)}원 → ${f(qt.up_user)}원 (${ud!=null?pct(ud):'-'})</strong>. 단체·파티매출 제외, 단체인원 제외.</div></div>
+    <div class="ins ${(td||0)>=0?'gd':'wn'}"><div class="ins-ico">👥</div><div class="ins-t">총방문자 객단가 (보호자 포함)</div><div class="ins-b"><strong>${f(pt.up_tot)}원 → ${f(qt.up_tot)}원 (${td!=null?pct(td):'-'})</strong>. 현장+온라인+보호자+보호자온라인 기준, 단체인원 제외.</div></div>
+    ${qt.fnb?`<div class="ins wn"><div class="ins-ico">🍽️</div><div class="ins-t">F&B 총매출</div><div class="ins-b"><strong>${f(Math.round((pt.fnb||0)/1e6))}M → ${f(Math.round(qt.fnb/1e6))}M (${fd!=null?pct(fd):'-'})</strong>.</div></div>`:''}`;
+}
+
+// ══════════════════════════════════
+// 방문자·재방문
+// ══════════════════════════════════
+function rVis(){
+  const el=document.getElementById('tab-visitors');
+  el.innerHTML=`
+  <div class="sh"><span class="sh-t">4월 재방문율 비교</span><span class="sh-s">25년 vs 26년 | 월말 기준</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">센터별 재방문율</div><div class="chd-n">파란: 25년 / 초록: 26년</div></div><div class="cb cw-l"><canvas id="c-v-rv"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">재방문율 증감 순위 (pp)</div></div><div class="cb cw-l"><canvas id="c-v-rvd"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">요일별 방문자 — ${PLBL[S.period]}</span><span class="sh-s">25년 vs 26년</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">요일별 방문자</div></div><div class="cb cw"><canvas id="c-v-dow"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">센터별 방문자 증감률 — ${PLBL[S.period]}</div></div><div class="cb cw"><canvas id="c-v-chg"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">센터별 방문자 상세</span></div>
+  <div class="card"><div class="cb tw"><table>
+    <thead><tr><th>파크</th><th>센터</th><th>25년 방문</th><th>26년 방문</th><th>증감</th><th>증감률</th><th>25 재방문율</th><th>26 재방문율</th><th>재방문 증감</th></tr></thead>
+    <tbody id="tb-v"></tbody>
+  </table></div></div>`;
+
+  const rv=DATA.rv.filter(r=>S.park==='all'||r.pk===S.park);
+  mk('c-v-rv',{type:'bar',data:{labels:rv.map(r=>r.c),datasets:[
+    {label:'25년',data:rv.map(r=>r.rv25),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:rv.map(r=>r.rv26),backgroundColor:C26,borderRadius:3}]},
+    options:{...co(true,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+  const delta=[...rv].map(r=>({c:r.c,d:r.rv_diff})).sort((a,b)=>a.d-b.d);
+  mk('c-v-rvd',{type:'bar',data:{labels:delta.map(r=>r.c),datasets:[{
+    label:'증감(pp)',data:delta.map(r=>r.d),
+    backgroundColor:delta.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'pp'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  const DOW=['월','화','수','목','금','토','일'];
+  const dw=DATA.dow[S.period];
+  mk('c-v-dow',{type:'bar',data:{labels:DOW,datasets:[
+    {label:'25년',data:DOW.map(d=>dw.y25[d]||0),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:DOW.map(d=>dw.y26[d]||0),backgroundColor:C26,borderRadius:3}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)}}}}});
+
+  const c25m={}; c25().forEach(r=>c25m[r.c]=r);
+  const chg=c26().map(r=>{const a=c25m[r.c];return a&&a.vis_raw>0?{c:r.c,d:(r.vis_raw-a.vis_raw)/a.vis_raw*100}:null;}).filter(Boolean).sort((a,b)=>a.d-b.d);
+  mk('c-v-chg',{type:'bar',data:{labels:chg.map(r=>r.c),datasets:[{
+    label:'증감률',data:chg.map(r=>+r.d.toFixed(1)),
+    backgroundColor:chg.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  const rvm={}; DATA.rv.forEach(r=>rvm[r.c]=r);
+  const tb=document.getElementById('tb-v'); tb.innerHTML='';
+  c26().forEach(r=>{
+    const a=c25m[r.c]||{}; const rv2=rvm[r.c]||{};
+    const vd=a.vis_raw?(r.vis_raw-a.vis_raw)/a.vis_raw*100:null;
+    const tr2=document.createElement('tr');
+    tr2.innerHTML=`<td><span class="bdg ${PCLS[r.pk]||''}">${r.pk}</span></td>
+      <td>${r.c}${r.pk==='기타'?'<span class="tag-etc">야외</span>':''}</td>
+      <td>${f(a.vis_raw)}</td><td>${f(r.vis_raw)}</td>
+      <td>${chgB(r.vis_raw-(a.vis_raw||0),'명',0)}</td>
+      <td>${vd!=null?chgB(vd,'%'):'-'}</td>
+      <td>${rv2.rv25!=null?rv2.rv25.toFixed(1)+'%':'-'}</td>
+      <td>${rv2.rv26!=null?rv2.rv26.toFixed(1)+'%':'-'}</td>
+      <td>${rv2.rv_diff!=null?`<span class="${rv2.rv_diff>=0?'bup':'bdn'}">${rv2.rv_diff>=0?'+':''}${rv2.rv_diff.toFixed(1)}pp</span>`:'-'}</td>`;
+    tb.appendChild(tr2);
+  });
+}
+
+// ══════════════════════════════════
+// 객단가
+// ══════════════════════════════════
+function rUp(){
+  const el=document.getElementById('tab-unitprice');
+  const PKS=pks();
+  const showWonj=S.park==='all'||S.park==='슈퍼파크';
+  const wonj=DATA.bp[S.period].p26['원주단독']||{};
+
+  el.innerHTML=`
+  <div class="note">
+    <strong>이용자 객단가</strong> = (소계−단체−파티매출) ÷ <strong>이용자(현장+온라인)</strong>, 단체인원 제외<br>
+    <strong>총방문자 객단가</strong> = (소계−단체−파티매출) ÷ <strong>(현장+온라인+보호자+보호자온라인)</strong>, 단체인원만 제외
+  </div>
+  ${showWonj?`<div class="note" style="background:rgba(249,124,60,.07);border-color:var(--or)">
+    🎡 <strong>원주 단독 (원주퍼니 별도)</strong> — 이용자UP: <strong>${f(wonj.up_user||0)}원</strong> / 총방문자UP: <strong>${f(wonj.up_tot||0)}원</strong>
+  </div>`:''}
+  <div class="krow" style="margin-bottom:14px">
+    ${PKS.map(pk=>`<div class="card" style="padding:12px">
+      <div class="kv-lbl">${pk} 이용자UP (26)</div>
+      <div class="kv-val" style="font-size:16px">${f(p26(pk).up_user||0)}</div>
+      <div class="kv-chg ${wi((p26(pk).up_user||0)-(p25(pk).up_user||0))}">${chgB(p25(pk).up_user?((p26(pk).up_user||0)-(p25(pk).up_user))/p25(pk).up_user*100:null,'%')} vs 25년</div>
+    </div>`).join('')}
+  </div>
+  <div class="sh"><span class="sh-t">파크별 이용자 객단가 — 원주퍼니 포함 vs 제외</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="text-align:left">파크</th>
+          <th>이용자UP 25</th><th>이용자UP 26</th><th>증감</th>
+          <th>총방문자UP 25</th><th>총방문자UP 26</th><th>증감</th>
+        </tr></thead>
+        <tbody>
+          ${['슈퍼파크','더퍼스트','트램폴린','기타'].map(pk=>{
+            const a=p25(pk)||{}, b=p26(pk)||{};
+            const ud2=a.up_user?(b.up_user-a.up_user)/a.up_user*100:null;
+            const td2=a.up_tot?(b.up_tot-a.up_tot)/a.up_tot*100:null;
+            return `<tr>
+              <td><span class="bdg ${PCLS[pk]}">${pk}</span></td>
+              <td>${f(a.up_user)}</td><td>${f(b.up_user)}</td><td>${ud2!=null?chgB(ud2,'%'):'-'}</td>
+              <td>${f(a.up_tot)}</td><td>${f(b.up_tot)}</td><td>${td2!=null?chgB(td2,'%'):'-'}</td>
+            </tr>`;
+          }).join('')}
+          <tr style="font-weight:700;border-top:1px solid var(--bdr)">
+            <td style="font-family:'Noto Sans KR',sans-serif">전체 (퍼니포함)</td>
+            <td>${f(p25('전체').up_user)}</td><td>${f(p26('전체').up_user)}</td>
+            <td>${chgB(p25('전체').up_user?(p26('전체').up_user-p25('전체').up_user)/p25('전체').up_user*100:null,'%')}</td>
+            <td>${f(p25('전체').up_tot)}</td><td>${f(p26('전체').up_tot)}</td>
+            <td>${chgB(p25('전체').up_tot?(p26('전체').up_tot-p25('전체').up_tot)/p25('전체').up_tot*100:null,'%')}</td>
+          </tr>
+          ${(()=>{
+            const qno=DATA.bp[S.period].p26['전체_퍼니제외']||{};
+            const pno=DATA.bp[S.period].p25['전체_퍼니제외']||{};
+            const ud2=pno.up_user?(qno.up_user-pno.up_user)/pno.up_user*100:null;
+            const td2=pno.up_tot?(qno.up_tot-pno.up_tot)/pno.up_tot*100:null;
+            return `<tr style="font-weight:700;background:rgba(46,204,154,.05)">
+              <td style="font-family:'Noto Sans KR',sans-serif;color:var(--gr)">✅ 전체 (퍼니제외)</td>
+              <td>${f(pno.up_user)}</td><td>${f(qno.up_user)}</td><td>${ud2!=null?chgB(ud2,'%'):'-'}</td>
+              <td>${f(pno.up_tot)}</td><td>${f(qno.up_tot)}</td><td>${td2!=null?chgB(td2,'%'):'-'}</td>
+            </tr>`;
+          })()}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sh"><span class="sh-t">이용자 객단가 비교</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">이용자 객단가 (25 vs 26)</div><div class="chd-n">현장+온라인 기준</div></div><div class="cb cw-l"><canvas id="c-u-user"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">이용자 객단가 증감률 순위</div></div><div class="cb cw-l"><canvas id="c-u-chg"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">총방문자 객단가 비교</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">총방문자 객단가 (25 vs 26)</div><div class="chd-n">현장+온라인+보호자+보호자온라인 기준</div></div><div class="cb cw-l"><canvas id="c-u-tot"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">26년 평일 vs 휴일 이용자 객단가</div></div><div class="cb cw-l"><canvas id="c-u-wh"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">🎡 원주퍼니 제외 객단가 비교</span><span class="sh-s">원주 단독 vs 원주퍼니 / 퍼니팩토리 포함·제외 전체 비교</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">원주 단독 vs 원주퍼니 이용자 객단가</div><div class="chd-n">야외(원주퍼니)와 실내(원주) 분리 비교</div></div><div class="cb cw"><canvas id="c-u-wonj"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">원주퍼니 포함 vs 제외 전체 객단가</div><div class="chd-n">원주퍼니 포함 시 전체 객단가 희석 확인</div></div><div class="cb cw"><canvas id="c-u-fnni-cmp"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">객단가 상세 테이블</span></div>
+  <div class="card"><div class="cb tw"><table>
+    <thead><tr><th>파크</th><th>센터</th>
+      <th>이용자UP 25</th><th>이용자UP 26</th><th>증감</th>
+      <th>평일 이용자UP</th><th>휴일 이용자UP</th>
+      <th>총방문자UP 25</th><th>총방문자UP 26</th><th>증감</th>
+    </tr></thead>
+    <tbody id="tb-u"></tbody>
+  </table></div></div>`;
+
+  const c25m={}; c25().forEach(r=>c25m[r.c]=r);
+  const rows=c26();
+  const fx=v=>f(v);
+
+  mk('c-u-user',{type:'bar',data:{labels:rows.map(r=>r.c),datasets:[
+    {label:'25년',data:rows.map(r=>c25m[r.c]?.up_user||0),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:rows.map(r=>r.up_user),backgroundColor:C26,borderRadius:3}]},
+    options:{...co(true,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:fx}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  const chg=rows.filter(r=>c25m[r.c]?.up_user>0).map(r=>({c:r.c,d:(r.up_user-c25m[r.c].up_user)/c25m[r.c].up_user*100})).sort((a,b)=>a.d-b.d);
+  mk('c-u-chg',{type:'bar',data:{labels:chg.map(r=>r.c),datasets:[{
+    label:'이용자UP 증감률',data:chg.map(r=>+r.d.toFixed(1)),
+    backgroundColor:chg.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  mk('c-u-tot',{type:'bar',data:{labels:rows.map(r=>r.c),datasets:[
+    {label:'25년',data:rows.map(r=>c25m[r.c]?.up_tot||0),backgroundColor:'rgba(91,142,248,.5)',borderRadius:3},
+    {label:'26년',data:rows.map(r=>r.up_tot),backgroundColor:'rgba(46,204,154,.6)',borderRadius:3}]},
+    options:{...co(true,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:fx}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  const wh=rows.filter(r=>r.up_user_평일||r.up_user_휴일);
+  mk('c-u-wh',{type:'bar',data:{labels:wh.map(r=>r.c),datasets:[
+    {label:'평일',data:wh.map(r=>r.up_user_평일||0),backgroundColor:'rgba(155,126,248,.75)',borderRadius:3},
+    {label:'휴일',data:wh.map(r=>r.up_user_휴일||0),backgroundColor:'rgba(249,124,60,.75)',borderRadius:3}]},
+    options:{...co(true,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:fx}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+
+  // ── 원주퍼니 제외 비교 ──
+  // 원주 단독 vs 원주퍼니 (기간별)
+  const wj25 = DATA.bp[S.period].p25['원주단독']||{};
+  const wj26 = DATA.bp[S.period].p26['원주단독']||{};
+  const fnni26 = c26().find(r=>r.c==='원주퍼니')||{};
+  const fnni25 = c25().find(r=>r.c==='원주퍼니')||{};
+  mk('c-u-wonj',{type:'bar',data:{
+    labels:['원주 단독 (25년)','원주 단독 (26년)','원주퍼니 (25년)','원주퍼니 (26년)'],
+    datasets:[{
+      label:'이용자 객단가',
+      data:[wj25.up_user||0, wj26.up_user||0, fnni25.up_user||0, fnni26.up_user||0],
+      backgroundColor:['rgba(91,142,248,.6)','rgba(46,204,154,.8)','rgba(91,142,248,.3)','rgba(249,124,60,.7)'],
+      borderRadius:5
+    }]},
+    options:{...co(false),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799'}},
+      y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)+'원'},min:0}}}});
+
+  // 원주퍼니 포함 vs 제외 — 전체·슈퍼파크 비교
+  const tot25 = DATA.bp[S.period].p25['전체']||{};
+  const tot26 = DATA.bp[S.period].p26['전체']||{};
+  const sp25  = DATA.bp[S.period].p25['슈퍼파크']||{};
+  const sp26  = DATA.bp[S.period].p26['슈퍼파크']||{};
+  // 원주퍼니 제외 전체: 전체에서 원주퍼니 수치 역산
+  const fnniRev26 = fnni26.up_user*(fnni26.users||0);
+  const fnniU26   = fnni26.users||0;
+  const tot26_no_fnni_up = (tot26.rev - fnniRev26) / (tot26.users - fnniU26);
+  const fnniRev25 = (fnni25.up_user||0)*(fnni25.users||0);
+  const fnniU25   = fnni25.users||0;
+  const tot25_no_fnni_up = fnniU25>0 ? (tot25.rev - fnniRev25) / (tot25.users - fnniU25) : tot25.up_user;
+
+  mk('c-u-fnni-cmp',{type:'bar',data:{
+    labels:['전체(퍼니포함)\n25년','전체(퍼니포함)\n26년','전체(퍼니제외)\n25년','전체(퍼니제외)\n26년','슈퍼파크\n25년','슈퍼파크\n26년'],
+    datasets:[{
+      label:'이용자 객단가',
+      data:[tot25.up_user||0, tot26.up_user||0,
+            Math.round(tot25_no_fnni_up)||0, Math.round(tot26_no_fnni_up)||0,
+            sp25.up_user||0, sp26.up_user||0],
+      backgroundColor:[C25,C26,'rgba(91,142,248,.45)','rgba(46,204,154,.45)','rgba(155,126,248,.7)','rgba(249,124,60,.7)'],
+      borderRadius:5
+    }]},
+    options:{...co(false),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',font:{size:10}}},
+      y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)+'원'},min:20000}}}});
+
+  const tb=document.getElementById('tb-u'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const a=c25m[r.c]||{};
+    const ud=a.up_user?(r.up_user-a.up_user)/a.up_user*100:null;
+    const td2=a.up_tot?(r.up_tot-a.up_tot)/a.up_tot*100:null;
+    const tr2=document.createElement('tr');
+    tr2.innerHTML=`<td><span class="bdg ${PCLS[r.pk]||''}">${r.pk}</span></td>
+      <td>${r.c}${r.pk==='기타'?'<span class="tag-etc">야외</span>':''}</td>
+      <td>${a.up_user?f(a.up_user):'-'}</td><td>${f(r.up_user)}</td><td>${ud!=null?chgB(ud,'%'):'-'}</td>
+      <td>${r.up_user_평일?f(r.up_user_평일):'-'}</td><td>${r.up_user_휴일?f(r.up_user_휴일):'-'}</td>
+      <td>${a.up_tot?f(a.up_tot):'-'}</td><td>${f(r.up_tot)}</td><td>${td2!=null?chgB(td2,'%'):'-'}</td>`;
+    tb.appendChild(tr2);
+  });
+}
+
+// ══════════════════════════════════
+// F&B
+// ══════════════════════════════════
+function rFnb(){
+  const el=document.getElementById('tab-fnb');
+  const PKS=pks();
+  // F&B 센터별 데이터는 4월 고정, 파크 집계는 현재 기간 반영
+  const aprC26=DATA.bp.apr.c26.filter(r=>S.park==='all'||r.pk===S.park);
+  const aprC25m={}; DATA.bp.apr.c25.forEach(r=>aprC25m[r.c]=r);
+  const qt=curP26(), pt=curP25();
+  const fd=pt.fnb&&qt.fnb?(qt.fnb-pt.fnb)/pt.fnb*100:null;
+
+  el.innerHTML=`
+  <div class="krow" style="margin-bottom:14px">
+    <div class="card" style="padding:12px"><div class="kv-lbl">26년 F&B (${PLBL[S.period]})</div><div class="kv-val" style="font-size:17px">${f(Math.round((qt.fnb||0)/1e6))}M</div><div class="kv-chg ${wi(fd)}">${fd!=null?pct(fd):'-'} vs 25년</div></div>
+    ${PKS.map(pk=>`<div class="card" style="padding:12px"><div class="kv-lbl">${pk} F&B (26)</div><div class="kv-val" style="font-size:16px">${f(Math.round((p26(pk).fnb||0)/1e6))}M</div>
+      <div class="kv-chg ${wi((p26(pk).fnb||0)-(p25(pk).fnb||0))}">${p25(pk).fnb?pct(((p26(pk).fnb||0)-p25(pk).fnb)/p25(pk).fnb*100):'-'}</div></div>`).join('')}
+  </div>
+  <div class="sh"><span class="sh-t">센터별 F&B (4월 기준)</span><span class="sh-s">※ 원주퍼니 F&B=0 (야외 무매장)</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">F&B 총매출 비교 (25 vs 26)</div><div class="chd-n">단위: 만원</div></div><div class="cb cw-l"><canvas id="c-f-tot"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">보호자 1인당 F&B (26년)</div><div class="chd-n">단위: 원</div></div><div class="cb cw-l"><canvas id="c-f-pg"></canvas></div></div>
+  </div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">F&B 매출비중 (26년, %)</div></div><div class="cb cw"><canvas id="c-f-pct"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">F&B 증감률 순위 (25→26)</div></div><div class="cb cw"><canvas id="c-f-chg"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">F&B 상세 테이블 (4월)</span></div>
+  <div class="card"><div class="cb tw"><table>
+    <thead><tr><th>파크</th><th>센터</th><th>25년 F&B</th><th>26년 F&B</th><th>증감률</th><th>보호자수</th><th>보호자당 F&B</th><th>F&B 비중</th></tr></thead>
+    <tbody id="tb-f"></tbody>
+  </table></div></div>`;
+
+  const rows=[...aprC26].sort((a,b)=>b.fnb-a.fnb);
+  const fnb_rows=rows.filter(r=>r.fnb>0);
+  mk('c-f-tot',{type:'bar',data:{labels:fnb_rows.map(r=>r.c),datasets:[
+    {label:'25년',data:fnb_rows.map(r=>Math.round((aprC25m[r.c]?.fnb||0)/10000)),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:fnb_rows.map(r=>Math.round(r.fnb/10000)),backgroundColor:C26,borderRadius:3}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)+'만'}}}}});
+  const pg=[...aprC26].filter(r=>r.fnb_pg>0).sort((a,b)=>b.fnb_pg-a.fnb_pg);
+  mk('c-f-pg',{type:'bar',data:{labels:pg.map(r=>r.c),datasets:[{
+    label:'보호자당 F&B',data:pg.map(r=>r.fnb_pg),backgroundColor:pg.map(r=>PCOL[r.pk]||'#5b8ef8'),borderRadius:3}]},
+    options:{...co(false),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)+'원'}}}}});
+  const pct2=[...aprC26].filter(r=>r.fnb_pct>0).sort((a,b)=>b.fnb_pct-a.fnb_pct);
+  mk('c-f-pct',{type:'bar',data:{labels:pct2.map(r=>r.c),datasets:[{
+    label:'F&B 비중%',data:pct2.map(r=>r.fnb_pct),backgroundColor:'rgba(245,185,66,.75)',borderRadius:3}]},
+    options:{...co(false),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}}}}});
+  const chg=aprC26.filter(r=>aprC25m[r.c]?.fnb>0).map(r=>({c:r.c,d:(r.fnb-aprC25m[r.c].fnb)/aprC25m[r.c].fnb*100})).sort((a,b)=>a.d-b.d);
+  mk('c-f-chg',{type:'bar',data:{labels:chg.map(r=>r.c),datasets:[{
+    label:'F&B 증감률',data:chg.map(r=>+r.d.toFixed(1)),
+    backgroundColor:chg.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'}}}}});
+
+  const tb=document.getElementById('tb-f'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const a=aprC25m[r.c]||{}; const fd2=a.fnb?(r.fnb-a.fnb)/a.fnb*100:null;
+    const tr2=document.createElement('tr');
+    tr2.innerHTML=`<td><span class="bdg ${PCLS[r.pk]||''}">${r.pk}</span></td>
+      <td>${r.c}${r.pk==='기타'?'<span class="tag-etc">야외</span>':''}</td>
+      <td>${a.fnb?f(Math.round(a.fnb/10000))+'만':'-'}</td>
+      <td>${r.fnb?f(Math.round(r.fnb/10000))+'만':'0'}</td>
+      <td>${fd2!=null?chgB(fd2,'%'):'-'}</td>
+      <td>${f(r.guards)}</td>
+      <td>${r.fnb_pg?f(r.fnb_pg)+'원':'-'}</td>
+      <td>${r.fnb_pct?r.fnb_pct+'%':'0%'}</td>`;
+    tb.appendChild(tr2);
+  });
+}
+
+// ══════════════════════════════════
+// 체류시간 — 기간·파크 필터 완전 반영
+// ══════════════════════════════════
+function rStay(){
+  const pfx25=S.period==='apr'?'apr25':'may25';
+  const pfx26=S.period==='apr'?'apr26':'may26';
+  const lbl=PLBL[S.period];
+  const el=document.getElementById('tab-stay');
+  el.innerHTML=`
+  <div class="sh"><span class="sh-t">체류시간 — ${lbl}</span><span class="sh-s">단위: 분 | 파크·기간 필터 적용</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">${lbl} 전체 체류시간 (25 vs 26)</div></div><div class="cb cw-l"><canvas id="c-st-main"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">26년 ${lbl} — 평일 vs 휴일</div></div><div class="cb cw-l"><canvas id="c-st-wh26"></canvas></div></div>
+  </div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">25년 ${lbl} — 평일 vs 휴일</div></div><div class="cb cw-l"><canvas id="c-st-wh25"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">체류시간 증감 순위 (25→26)</div><div class="chd-n">분</div></div><div class="cb cw-l"><canvas id="c-st-delta"></canvas></div></div>
+  </div>`;
+
+  const ST=DATA.stay;
+  const allCS=Object.keys(ST[pfx26+'_전체']||{}).filter(c=>{
+    if(c==='전체') return false;
+    if(S.park==='all') return true;
+    return PD[S.park]?.includes(c);
+  });
+  const commonCS=allCS.filter(c=>ST[pfx25+'_전체']?.[c]!=null&&ST[pfx26+'_전체']?.[c]!=null);
+  const so=(min=80)=>({...co(true),scales:{
+    x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:40}},
+    y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'분'},min}}});
+  mk('c-st-main',{type:'bar',data:{labels:commonCS,datasets:[
+    {label:'25년',data:commonCS.map(c=>ST[pfx25+'_전체'][c]),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:commonCS.map(c=>ST[pfx26+'_전체'][c]),backgroundColor:C26,borderRadius:3}]},options:so(80)});
+  const wh26=allCS.filter(c=>ST[pfx26+'_평일']?.[c]!=null||ST[pfx26+'_휴일']?.[c]!=null);
+  mk('c-st-wh26',{type:'bar',data:{labels:wh26,datasets:[
+    {label:'평일',data:wh26.map(c=>ST[pfx26+'_평일']?.[c]??null),backgroundColor:'rgba(155,126,248,.75)',borderRadius:3},
+    {label:'휴일',data:wh26.map(c=>ST[pfx26+'_휴일']?.[c]??null),backgroundColor:'rgba(249,124,60,.75)',borderRadius:3}]},options:so(80)});
+  const wh25=allCS.filter(c=>ST[pfx25+'_평일']?.[c]!=null||ST[pfx25+'_휴일']?.[c]!=null);
+  mk('c-st-wh25',{type:'bar',data:{labels:wh25,datasets:[
+    {label:'평일',data:wh25.map(c=>ST[pfx25+'_평일']?.[c]??null),backgroundColor:'rgba(91,142,248,.5)',borderRadius:3},
+    {label:'휴일',data:wh25.map(c=>ST[pfx25+'_휴일']?.[c]??null),backgroundColor:'rgba(249,124,60,.4)',borderRadius:3}]},options:so(80)});
+  const delta=commonCS.map(c=>({c,d:ST[pfx26+'_전체'][c]-ST[pfx25+'_전체'][c]})).sort((a,b)=>a.d-b.d);
+  mk('c-st-delta',{type:'bar',data:{labels:delta.map(r=>r.c),datasets:[{
+    label:'증감(분)',data:delta.map(r=>r.d),
+    backgroundColor:delta.map(r=>r.d>=0?'rgba(46,204,154,.75)':'rgba(241,108,108,.75)'),borderRadius:3}]},
+    options:{...co(false,true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'분'}},y:{grid:{display:false},ticks:{color:'#6b7799',font:{size:10}}}}}});
+}
+
+// ══════════════════════════════════
+// 어린이날 연휴
+// ══════════════════════════════════
+function rKids(){
+  const kids=DATA.kids.filter(r=>S.park==='all'||r.pk===S.park);
+  const tot={t25:kids.reduce((s,r)=>s+r.t25,0),t26:kids.reduce((s,r)=>s+r.t26,0)};
+  tot.td=tot.t26-tot.t25;
+  const el=document.getElementById('tab-kids');
+  el.innerHTML=`
+  <div class="krow" style="margin-bottom:14px">
+    <div class="card" style="padding:12px"><div class="kv-lbl">25년 연휴 총방문</div><div class="kv-val" style="font-size:18px">${f(tot.t25)}</div></div>
+    <div class="card" style="padding:12px"><div class="kv-lbl">26년 연휴 총방문</div><div class="kv-val" style="font-size:18px">${f(tot.t26)}</div><div class="kv-chg ${wi(tot.td)}">${tot.td>=0?'+':''}${f(tot.td)}명 vs 25년</div></div>
+  </div>
+  <div class="sh"><span class="sh-t">어린이날 연휴 (5/1~5/5)</span><span class="sh-s">2025 vs 2026 | ※ 25년 5/6 대체공휴일</span></div>
+  <div class="cg">
+    <div class="card"><div class="chd"><div class="chd-t">연휴 총방문자 (25 vs 26)</div></div><div class="cb cw-l"><canvas id="c-k-vis"></canvas></div></div>
+    <div class="card"><div class="chd"><div class="chd-t">신규 vs 재방문 비율 (26년)</div></div><div class="cb cw-l"><canvas id="c-k-ratio"></canvas></div></div>
+  </div>
+  <div class="sh"><span class="sh-t">어린이날 상세</span></div>
+  <div class="card"><div class="cb tw"><table>
+    <thead><tr><th>파크</th><th>센터</th><th>25년</th><th>26년</th><th>변화</th><th>25 신규(%)</th><th>26 신규(%)</th><th>25 재방문(%)</th><th>26 재방문(%)</th></tr></thead>
+    <tbody id="tb-k"></tbody>
+  </table></div></div>`;
+
+  const sorted=[...kids].sort((a,b)=>b.t26-a.t26);
+  mk('c-k-vis',{type:'bar',data:{labels:sorted.map(r=>r.c),datasets:[
+    {label:'25년',data:sorted.map(r=>r.t25),backgroundColor:C25,borderRadius:3},
+    {label:'26년',data:sorted.map(r=>r.t26),backgroundColor:C26,borderRadius:3}]},
+    options:{...co(true),scales:{x:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>f(v)}}}}});
+  mk('c-k-ratio',{type:'bar',data:{labels:sorted.map(r=>r.c),datasets:[
+    {label:'신규(%)',data:sorted.map(r=>r.n26p),backgroundColor:'rgba(91,142,248,.7)',borderRadius:3},
+    {label:'재방문(%)',data:sorted.map(r=>r.r26p),backgroundColor:'rgba(46,204,154,.7)',borderRadius:3}]},
+    options:{...co(true),scales:{x:{stacked:true,grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',maxRotation:45}},y:{stacked:true,grid:{color:'rgba(35,40,64,.35)'},ticks:{color:'#6b7799',callback:v=>v+'%'},max:100}}}});
+  const tb=document.getElementById('tb-k'); tb.innerHTML='';
+  kids.forEach(r=>{
+    const tr2=document.createElement('tr');
+    tr2.innerHTML=`<td><span class="bdg ${PCLS[r.pk]||''}">${r.pk}</span></td><td>${r.c}</td>
+      <td>${f(r.t25)}</td><td>${f(r.t26)}</td>
+      <td>${r.td>=0?`<span class="bup">+${f(r.td)}</span>`:`<span class="bdn">${f(r.td)}</span>`}</td>
+      <td>${f(r.n25)}(${r.n25p}%)</td><td>${f(r.n26)}(${r.n26p}%)</td>
+      <td>${f(r.r25)}(${r.r25p}%)</td><td>${f(r.r26)}(${r.r26p}%)</td>`;
+    tb.appendChild(tr2);
+  });
+}
+
+// ══════════════════════════════════
+// 원인·개선
+// ══════════════════════════════════
+function rIns(){
+  document.getElementById('tab-insight').innerHTML=`<div class="irow">
+  <div class="ins al"><div class="ins-ico">📉</div><div class="ins-t">전체 방문자 감소 (4월)</div><div class="ins-b">
+    <strong>세종(-57%), 용인(-43%), 판교(-45%), 반포(-38%), 하남(-32%)</strong> 낙폭 큼. 부산·제주·원주·동대구 증가.<br>
+    <strong>개선:</strong> 세종·판교·반포 긴급 집객 이벤트, 지역 SNS 타겟 광고.</div></div>
+  <div class="ins wn"><div class="ins-ico">🎡</div><div class="ins-t">원주퍼니 — 객단가 희석 구조 주의</div><div class="ins-b">
+    원주퍼니 이용자 객단가 <strong>11,282원</strong>(야외, F&B·보호자=0). 원주 단독 27,425원 대비 절반 이하.<br>슈퍼파크 전체 해석 시 반드시 원주 단독/원주퍼니 분리 확인 필요.<br>
+    <strong>개선:</strong> 원주퍼니 내 MD·음료 판매 거점 확대로 객단가 제고 검토.</div></div>
+  <div class="ins al"><div class="ins-ico">💸</div><div class="ins-t">이용자 객단가 하락 센터 원인</div><div class="ins-b">
+    <strong>여수(-38%):</strong> 신규오픈 초기값(44,599원) 정상화. F&B비중 27% 양호.<br>
+    <strong>원주(-8.4%):</strong> 방문자 +41% 급증 중 앱·온라인 저가 채널 비중 증가 추정.<br>
+    <strong>반포(-3.5%), 거제(-3.3%):</strong> 방문자 동반 감소로 소비력 높은 고객 이탈.<br>
+    <strong>개선:</strong> 반포·거제 체험 패키지 + 재방문 쿠폰. 원주 앱 이용자 업셀링.</div></div>
+  <div class="ins al"><div class="ins-ico">🏙️</div><div class="ins-t">세종 방문자 -57% — 최우선 대응</div><div class="ins-b">
+    <strong>10,181→4,336명 (4월).</strong> 어린이날 연휴도 3,070→1,856명(-40%). 이용자 객단가는 +6.5% 유지.<br>
+    <strong>개선:</strong> 배틀컴뱃 중심 SNS 세종 타겟 광고, 유치원·초등학교 단체 유치 프로그램.</div></div>
+  <div class="ins if"><div class="ins-ico">🍽️</div><div class="ins-t">F&B 보호자당 편차 극심</div><div class="ins-b">
+    삼성 보호자당 <strong>154,485원</strong>(배틀컴뱃+키친) vs 원주 4,023원·거제 5,258원. 원주퍼니 F&B=0.<br>
+    <strong>개선:</strong> 원주·거제·판교 시그니처 메뉴 도입, 입장권+F&B 콤보 패키지.</div></div>
+  <div class="ins if"><div class="ins-ico">⏱️</div><div class="ins-t">체류시간 증가 = 객단가 상승 레버</div><div class="ins-b">
+    4월 전체 <strong>130→138분(+6%).</strong> 동대구(+23%), 하남(+15%), 구미(+13%).<br>
+    <strong>개선:</strong> 스탬프 투어·미션 리워드로 체류 연장. 거제·영종도 콘텐츠 보완.</div></div>
+  <div class="ins al"><div class="ins-ico">🔄</div><div class="ins-t">재방문율 하락 센터 CRM 강화</div><div class="ins-b">
+    영종도(-9.2pp), 삼성(-1.5pp), 수원(-1.8pp), 구미(-1.0pp) 하락. 부산(+1.3pp), 제주(+1.2pp) 우수.<br>
+    <strong>개선:</strong> 이탈 고객 리인게이지 푸시 알림, 30일 이내 재방문 할인.</div></div>
+  <div class="ins wn"><div class="ins-ico">📅</div><div class="ins-t">평일 트래픽 부족 — 주말 집중도 78%</div><div class="ins-b">
+    4월 토·일이 전체의 <strong>약 78%</strong>. 연휴 직후 평일 급락 반복.<br>
+    <strong>개선:</strong> 평일 가족 프로모션, 어린이집·유치원 평일 단체 유치, 맘카페 집중 홍보.</div></div>
+  <div class="ins gd"><div class="ins-ico">🎪</div><div class="ins-t">연휴 선방 센터 — 마케팅 모델</div><div class="ins-b">
+    원주(+335명), 부산(+264명), 동대구(+127명) 연휴 방문자 증가. 제주·부산 방문·객단가·재방문율 동시 개선.<br>
+    <strong>개선:</strong> 부산·제주 사전예약 할인·SNS 타겟팅 전 파크 표준화.</div></div>
+  </div>`;
+}
+
+render('summary');
+</script>
+</body>
+</html>
